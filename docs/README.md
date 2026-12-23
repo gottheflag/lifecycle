@@ -1,11 +1,20 @@
 # Lifecycle documentation
 
-This folder is completely static.
+## Guides
 
-Open `index.html` directly in your browser. No server, build step, package install, or framework is required.
+- [Getting started](./guide/getting-started.md): install, a first lifecycle, `using`
+- [Ownership](./guide/ownership.md): `defer`, `own`, `child`, abort signals, teardown order
+- [Events](./guide/events.md): typed events, priorities, canceling
+- [Async teardown](./guide/async.md): `AsyncLifecycle` and `await using`
+- [Memory safety](./guide/memory-safety.md): what destruction guarantees, and what it cannot
 
-Files:
+## Reference
 
-- `index.html` — API reference
-- `styles.css` — presentation
-- `docs.js` — local search, active navigation, and install-command copy buttons
+- [API reference](./index.html): every class, method and type. The page is
+  static: open it straight from the folder, no server or build needed.
+
+## Project
+
+- [Architecture](./architecture.md): source layout, how events and teardown work
+- [Development](./development.md): checks, tests, code style, releasing
+- [Changelog](../CHANGELOG.md)

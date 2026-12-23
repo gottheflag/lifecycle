@@ -5,7 +5,9 @@ import {
 	type AsyncDestroyable,
 	type Cleanup,
 	type Destroyable,
+	type Emission,
 	type EventListener,
+	type ListenOptions,
 } from "../src/index.js";
 
 type Events = {
@@ -56,6 +58,41 @@ lifecycle.clear("change");
 lifecycle.clear();
 child.emit("close");
 
+const delivered: boolean = lifecycle.emit("ready");
+
+lifecycle.on("ready", (event: Emission) => {
+	const canceled: boolean = event.canceled;
+
+	void canceled;
+	event.cancel();
+}, { priority: 1 });
+
+lifecycle.on("message", (text, event) => {
+	const value: string = text;
+
+	void value;
+	event.cancel();
+});
+
+lifecycle.once("change", (change, event) => {
+	void change.from;
+	void event;
+}, { priority: -1 });
+
+const listenOptions: ListenOptions = {};
+
+lifecycle.on("ready", () => { }, listenOptions);
+
+// @ts-expect-error a priority is a number
+lifecycle.on("ready", () => { }, { priority: "high" });
+// @ts-expect-error unknown option
+lifecycle.on("ready", () => { }, { order: 1 });
+// @ts-expect-error a void event's listener receives only the emission
+lifecycle.on("ready", (event: Emission, extra: string) => {
+	void event;
+	void extra;
+});
+
 // @ts-expect-error unknown event
 lifecycle.emit("missing");
 // @ts-expect-error payload is required
@@ -94,6 +131,7 @@ asyncLifecycle.emit("ready");
 asyncLifecycle.on("ready", async () => { });
 
 void cleanup;
+void delivered;
 void child;
 void disposable;
 void destroyable;

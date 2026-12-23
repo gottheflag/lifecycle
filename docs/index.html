@@ -4,8 +4,8 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="light dark">
-	<title>@gottheflag/lifecycle 0.1.0 — API Reference</title>
-	<meta name="description" content="API reference for @gottheflag/lifecycle 0.1.0.">
+	<title>@gottheflag/lifecycle 0.2.0 — API Reference</title>
+	<meta name="description" content="API reference for @gottheflag/lifecycle 0.2.0.">
 	<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
 			<div class="brand-mark" aria-hidden="true">L</div>
 			<div>
 				<strong>@gottheflag/lifecycle</strong>
-				<span>API Reference · 0.1.0</span>
+				<span>API Reference · 0.2.0</span>
 			</div>
 		</div>
 
@@ -68,6 +68,8 @@
 					<a href="#events-once">once()</a>
 					<a href="#events-emit">emit()</a>
 					<a href="#events-clear">clear()</a>
+					<a href="#events-priority">Priority</a>
+					<a href="#events-cancel">Canceling</a>
 				</div>
 
 				<div class="nav-group">
@@ -83,13 +85,13 @@
 		</aside>
 
 		<main id="content" class="content">
-			<section id="overview" class="hero doc-section" data-search="overview lifecycle resource events cleanup ownership version 0.1.0">
+			<section id="overview" class="hero doc-section" data-search="overview lifecycle resource events cleanup ownership version 0.2.0">
 				<p class="eyebrow">Reference</p>
 				<h1>Lifecycle</h1>
 				<p class="lead">Typed lifetime, event, and resource management for JavaScript and TypeScript.</p>
 				<div class="facts">
 					<div><span>Package</span><strong>@gottheflag/lifecycle</strong></div>
-					<div><span>Version</span><strong>0.1.0</strong></div>
+					<div><span>Version</span><strong>0.2.0</strong></div>
 					<div><span>Modules</span><strong>ESM + CJS</strong></div>
 					<div><span>License</span><strong>Apache-2.0</strong></div>
 				</div>
@@ -118,7 +120,7 @@
 				</div>
 			</section>
 
-			<section id="exports" class="doc-section" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener">
+			<section id="exports" class="doc-section" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions">
 				<div class="section-heading">
 					<p class="eyebrow">Package surface</p>
 					<h2>Exports</h2>
@@ -135,6 +137,8 @@
 					<div><code>AsyncDestroyable</code><span>Type</span><p>Resource exposing sync or async <code>destroy()</code>.</p></div>
 					<div><code>EventArguments</code><span>Type</span><p>Conditional argument tuple used by typed event emission.</p></div>
 					<div><code>EventListener</code><span>Type</span><p>Typed synchronous event listener.</p></div>
+					<div><code>Emission</code><span>Type</span><p>One delivery of an event; a listener calls <code>cancel()</code> on it.</p></div>
+					<div><code>ListenOptions</code><span>Type</span><p>Options of <code>on()</code> and <code>once()</code>: the listener's priority.</p></div>
 				</div>
 			</section>
 
@@ -244,26 +248,38 @@
 
 			<article id="events-on" class="api-card doc-section" data-search="events on listener subscribe cleanup off">
 				<div class="api-title"><h3>on()</h3><span>event</span></div>
-				<div class="signature">on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;): Cleanup</div>
-				<p>Registers a synchronous listener for an event key. Returns an exactly-once unsubscribe function.</p>
+				<div class="signature">on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</div>
+				<p>Registers a synchronous listener for an event key. The listener receives the payload (when the event has one) and then the <code>Emission</code>. <code>options.priority</code> orders it among the other listeners. Returns an exactly-once unsubscribe function.</p>
 			</article>
 
 			<article id="events-once" class="api-card doc-section" data-search="events once listener one time">
 				<div class="api-title"><h3>once()</h3><span>event</span></div>
-				<div class="signature">once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;): Cleanup</div>
+				<div class="signature">once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</div>
 				<p>Registers a synchronous listener that unsubscribes before its first invocation. Returns an unsubscribe function for cancellation before emission.</p>
 			</article>
 
 			<article id="events-emit" class="api-card doc-section" data-search="events emit payload void EventArguments errors">
 				<div class="api-title"><h3>emit()</h3><span>event</span></div>
-				<div class="signature">emit&lt;TKey extends keyof TEvents&gt;(type: TKey, ...args: EventArguments&lt;TEvents[TKey]&gt;): void</div>
-				<p>Synchronously dispatches an event to the listeners registered on that lifecycle. Void events require no payload. Emission after destruction is ignored.</p>
+				<div class="signature">emit&lt;TKey extends keyof TEvents&gt;(type: TKey, ...args: EventArguments&lt;TEvents[TKey]&gt;): boolean</div>
+				<p>Synchronously dispatches an event to the listeners registered on that lifecycle, highest priority first. Void events require no payload. Returns <code>false</code> when a listener canceled the event and when the lifecycle is destroyed (emission after destruction calls nobody), <code>true</code> otherwise.</p>
 			</article>
 
 			<article id="events-clear" class="api-card doc-section" data-search="events clear listeners all event type">
 				<div class="api-title"><h3>clear()</h3><span>event</span></div>
 				<div class="signature">clear(): void<br>clear&lt;TKey extends keyof TEvents&gt;(type: TKey): void</div>
 				<p>Removes every event listener or every listener for one event key. It does not run deferred cleanup, destroy resources, or destroy child lifecycles.</p>
+			</article>
+
+			<article id="events-priority" class="api-card doc-section" data-search="events priority order ListenOptions higher first">
+				<div class="api-title"><h3>Priority</h3><span>event</span></div>
+				<div class="signature">lifecycle.on("save", listener, { priority: 10 })</div>
+				<p>Listeners with a higher priority are called first. Listeners with the same priority are called in the order they were added. The default is <code>0</code>; negative numbers run after it. A priority that is not a finite number throws a <code>RangeError</code>.</p>
+			</article>
+
+			<article id="events-cancel" class="api-card doc-section" data-search="events cancel canceled Emission stop delivery emit false">
+				<div class="api-title"><h3>Canceling</h3><span>event</span></div>
+				<div class="signature">lifecycle.on("save", (name, event) =&gt; { event.cancel(); })<br>if (lifecycle.emit("save", name)) { /* nobody canceled */ }</div>
+				<p>A listener calls <code>event.cancel()</code> to stop the delivery: listeners after it are not called and know nothing of the event, and <code>emit()</code> returns <code>false</code>, so the emitter can skip the work the event announced. Listeners of <code>void</code> events receive the emission as their only argument. <code>event.canceled</code> tells whether the delivery was canceled; calling <code>cancel()</code> after the delivery ended does nothing. Errors thrown by listeners before a cancel are still thrown together as an <code>AggregateError</code>.</p>
 			</article>
 
 			<section id="signals" class="doc-section reference-block" data-search="signal LifecycleSignal AbortSignal LifecycleOptions abort destroy constructor">
@@ -312,13 +328,15 @@
 					<div><code>LifecycleSignal</code><span>{ readonly aborted: boolean; addEventListener(...); removeEventListener(...) }</span></div>
 					<div><code>NoEvents</code><span>Record&lt;never, never&gt;</span></div>
 					<div><code>EventArguments&lt;TPayload&gt;</code><span>void payload → []; otherwise [payload]</span></div>
-					<div><code>EventListener&lt;TPayload&gt;</code><span>typed synchronous listener</span></div>
+					<div><code>EventListener&lt;TPayload&gt;</code><span>(...[payload], event: Emission) =&gt; void</span></div>
+					<div><code>Emission</code><span>{ readonly canceled: boolean; cancel(): void }</span></div>
+					<div><code>ListenOptions</code><span>{ priority?: number }</span></div>
 				</div>
 			</section>
 
 			<footer>
 				<span>@gottheflag/lifecycle</span>
-				<span>v0.1.0 · Static API reference · no server required</span>
+				<span>v0.2.0 · Static API reference · no server required</span>
 			</footer>
 		</main>
 	</div>

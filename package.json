@@ -1,6 +1,6 @@
 {
 	"name": "@gottheflag/lifecycle",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Lifetime, event, and resource management.",
 	"type": "module",
 	"main": "./dist/index.cjs",
@@ -22,6 +22,7 @@
 		"dist",
 		"docs",
 		"README.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"sideEffects": false,

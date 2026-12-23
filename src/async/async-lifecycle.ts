@@ -1,10 +1,15 @@
-import { Eventful } from "./eventful.js";
+/**
+ * Copyright (c) Got The Flag (GTF)
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { Eventful } from "../events/eventful.js";
 import type {
 	AsyncCleanup,
 	AsyncDestroyable,
 	Cleanup,
 	NoEvents,
-} from "./types.js";
+} from "../types.js";
 
 type AsyncCleanupEntry = {
 	cleanup: AsyncCleanup;
@@ -92,7 +97,9 @@ export class AsyncLifecycle<
 	 * promise.
 	 */
 	destroy(): Promise<void> {
-		if (this.#destroyPromise) return this.#destroyPromise;
+		if (this.#destroyPromise) {
+			return this.#destroyPromise;
+		}
 
 		this.#destroyed = true;
 
@@ -128,7 +135,9 @@ export class AsyncLifecycle<
 	}
 
 	async #run(entry: AsyncCleanupEntry): Promise<void> {
-		if (!entry.active) return;
+		if (!entry.active) {
+			return;
+		}
 
 		entry.active = false;
 		this.#cleanups.delete(entry);
@@ -137,7 +146,9 @@ export class AsyncLifecycle<
 	}
 
 	#detach(entry: AsyncCleanupEntry): void {
-		if (!entry.active) return;
+		if (!entry.active) {
+			return;
+		}
 
 		entry.active = false;
 		this.#cleanups.delete(entry);
@@ -168,7 +179,9 @@ export class AsyncLifecycle<
 	}
 
 	#assertActive(action: string): void {
-		if (!this.#destroyed) return;
+		if (!this.#destroyed) {
+			return;
+		}
 
 		throw new Error(`Cannot ${action} on a destroyed async lifecycle.`);
 	}
