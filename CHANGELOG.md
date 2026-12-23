@@ -29,6 +29,8 @@
   folders, with options and types in their own files.
 - Markdown documentation: a new README, guides for getting started,
   ownership, events and async teardown, architecture and development notes.
+- The API reference is built on `@gottheflag/ui`, with its styles copied into
+  `docs/ui` by `pnpm docs:ui` and checked by `pnpm check:docs`.
 
 ## 0.1.0
 

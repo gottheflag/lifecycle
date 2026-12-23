@@ -1,6 +1,6 @@
 const search = document.querySelector("#docs-search");
 const sections = [...document.querySelectorAll(".doc-section")];
-const navLinks = [...document.querySelectorAll("#docs-nav a")];
+const navLinks = [...document.querySelectorAll("#docs-nav a[href^='#']")];
 const emptyState = document.querySelector("#empty-state");
 
 function normalize(value) {
@@ -66,7 +66,7 @@ async function copyText(text) {
 }
 
 function selectInstallCommand(button) {
-	const code = button.previousElementSibling;
+	const code = button.closest("tr")?.querySelector("code");
 	if (!(code instanceof HTMLElement)) return;
 
 	const selection = window.getSelection();
@@ -105,7 +105,11 @@ const observer = new IntersectionObserver((entries) => {
 
 	const id = `#${visible.target.id}`;
 	for (const link of navLinks) {
-		link.classList.toggle("active", link.getAttribute("href") === id);
+		if (link.getAttribute("href") === id) {
+			link.setAttribute("aria-current", "true");
+		} else {
+			link.removeAttribute("aria-current");
+		}
 	}
 }, {
 	rootMargin: "-90px 0px -70% 0px",
@@ -114,4 +118,13 @@ const observer = new IntersectionObserver((entries) => {
 
 for (const section of sections) {
 	if (section.id) observer.observe(section);
+}
+
+// On small screens the sidebar is an overlay: close it after a jump.
+const sidebarToggle = document.querySelector("#docs-sidebar-toggle");
+
+for (const link of navLinks) {
+	link.addEventListener("click", () => {
+		if (sidebarToggle) sidebarToggle.checked = false;
+	});
 }

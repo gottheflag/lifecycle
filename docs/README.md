@@ -11,7 +11,9 @@
 ## Reference
 
 - [API reference](./index.html): every class, method and type. The page is
-  static: open it straight from the folder, no server or build needed.
+  static: open it straight from the folder, no server, build or connection
+  needed. It is built on [`@gottheflag/ui`](https://github.com/gottheflag/ui),
+  whose styles live in `docs/ui`, copied by `pnpm docs:ui`.
 
 ## Project
 

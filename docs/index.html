@@ -6,344 +6,377 @@
 	<meta name="color-scheme" content="light dark">
 	<title>@gottheflag/lifecycle 0.2.0 — API Reference</title>
 	<meta name="description" content="API reference for @gottheflag/lifecycle 0.2.0.">
+	<!-- @gottheflag/ui components, copied into ./ui by `pnpm docs:ui`; styles.css only lays out the page. -->
+	<link rel="stylesheet" href="./ui/index.css">
+	<link rel="stylesheet" href="./ui/sidebar.css">
+	<link rel="stylesheet" href="./ui/button.css">
+	<link rel="stylesheet" href="./ui/card.css">
+	<link rel="stylesheet" href="./ui/badge.css">
+	<link rel="stylesheet" href="./ui/input.css">
+	<link rel="stylesheet" href="./ui/keyboard.css">
+	<link rel="stylesheet" href="./ui/code.css">
+	<link rel="stylesheet" href="./ui/table.css">
+	<link rel="stylesheet" href="./ui/stat.css">
+	<link rel="stylesheet" href="./ui/empty.css">
+	<link rel="stylesheet" href="./ui/link.css">
+	<link rel="stylesheet" href="./ui/divider.css">
+	<link rel="stylesheet" href="./ui/list.css">
+	<link rel="stylesheet" href="./ui/scrollbar.css">
 	<link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-	<a class="skip-link" href="#content">Skip to content</a>
+	<a class="ui-btn docs-skip" href="#content">Skip to content</a>
 
-	<header class="topbar">
-		<div class="brand">
-			<div class="brand-mark" aria-hidden="true">L</div>
-			<div>
-				<strong>@gottheflag/lifecycle</strong>
-				<span>API Reference · 0.2.0</span>
-			</div>
-		</div>
+	<div class="docs-shell">
+		<aside id="docs-sidebar" class="ui-sidebar ui-responsive docs-sidebar" aria-label="Documentation navigation">
+			<input id="docs-sidebar-toggle" class="ui-sidebar__toggle" type="checkbox" aria-label="Toggle documentation navigation" aria-controls="docs-sidebar">
 
-		<label class="search" for="docs-search">
-			<span aria-hidden="true">⌕</span>
-			<input id="docs-search" type="search" placeholder="Search API…" autocomplete="off">
-			<kbd>Ctrl K</kbd>
-		</label>
-	</header>
+			<header>
+				<span class="docs-mark" aria-hidden="true">L</span>
+				<span class="ui-sidebar__label docs-brand">
+					<strong>@gottheflag/lifecycle</strong>
+					<small>API Reference · 0.2.0</small>
+				</span>
+				<label class="ui-btn ui-ghost ui-sm docs-close" for="docs-sidebar-toggle" aria-label="Close navigation">×</label>
+			</header>
 
-	<div class="layout">
-		<aside class="sidebar" aria-label="Documentation navigation">
-			<nav id="docs-nav">
-				<div class="nav-group">
-					<p>Start</p>
-					<a href="#overview">Overview</a>
-					<a href="#installation">Installation</a>
-					<a href="#requirements">Requirements</a>
-					<a href="#exports">Exports</a>
-				</div>
-
-				<div class="nav-group">
-					<p>Lifecycle</p>
-					<a href="#lifecycle">Lifecycle</a>
-					<a href="#lifecycle-constructor">constructor</a>
-					<a href="#lifecycle-destroyed">destroyed</a>
-					<a href="#lifecycle-defer">defer()</a>
-					<a href="#lifecycle-own">own()</a>
-					<a href="#lifecycle-child">child()</a>
-					<a href="#lifecycle-destroy">destroy()</a>
-					<a href="#lifecycle-dispose">Symbol.dispose</a>
-				</div>
-
-				<div class="nav-group">
-					<p>AsyncLifecycle</p>
-					<a href="#async-lifecycle">AsyncLifecycle</a>
-					<a href="#async-destroyed">destroyed</a>
-					<a href="#async-defer">defer()</a>
-					<a href="#async-own">own()</a>
-					<a href="#async-child">child()</a>
-					<a href="#async-destroy">destroy()</a>
-					<a href="#async-dispose">Symbol.asyncDispose</a>
-				</div>
-
-				<div class="nav-group">
-					<p>Events</p>
-					<a href="#events">Event model</a>
-					<a href="#events-on">on()</a>
-					<a href="#events-once">once()</a>
-					<a href="#events-emit">emit()</a>
-					<a href="#events-clear">clear()</a>
-					<a href="#events-priority">Priority</a>
-					<a href="#events-cancel">Canceling</a>
-				</div>
-
-				<div class="nav-group">
-					<p>Contracts</p>
-					<a href="#signals">Abort signal</a>
-					<a href="#children">Child lifecycles</a>
-					<a href="#ordering">Cleanup order</a>
-					<a href="#errors">Errors</a>
-					<a href="#late-registration">Late registration</a>
-					<a href="#types">Exported types</a>
-				</div>
+			<nav id="docs-nav" aria-label="Documentation">
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">Start</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#overview" aria-label="Overview"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ov</span><span class="ui-sidebar__label">Overview</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#installation" aria-label="Installation"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">In</span><span class="ui-sidebar__label">Installation</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#requirements" aria-label="Requirements"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Re</span><span class="ui-sidebar__label">Requirements</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#whats-new" aria-label="What's new in 0.2.0"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Wh</span><span class="ui-sidebar__label">What&#x27;s new in 0.2.0</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#exports" aria-label="Exports"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ex</span><span class="ui-sidebar__label">Exports</span></a>
+					</div>
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">Lifecycle</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle" aria-label="Lifecycle"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Li</span><span class="ui-sidebar__label">Lifecycle</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-constructor" aria-label="constructor"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Co</span><span class="ui-sidebar__label">constructor</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-destroyed" aria-label="destroyed"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">destroyed</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-defer" aria-label="defer()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">defer()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-own" aria-label="own()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ow</span><span class="ui-sidebar__label">own()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-child" aria-label="child()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ch</span><span class="ui-sidebar__label">child()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-destroy" aria-label="destroy()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">destroy()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#lifecycle-dispose" aria-label="Symbol.dispose"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Sy</span><span class="ui-sidebar__label">Symbol.dispose</span></a>
+					</div>
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">AsyncLifecycle</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-lifecycle" aria-label="AsyncLifecycle"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">As</span><span class="ui-sidebar__label">AsyncLifecycle</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-destroyed" aria-label="destroyed"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">destroyed</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-defer" aria-label="defer()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">defer()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-own" aria-label="own()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ow</span><span class="ui-sidebar__label">own()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-child" aria-label="child()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ch</span><span class="ui-sidebar__label">child()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-destroy" aria-label="destroy()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">De</span><span class="ui-sidebar__label">destroy()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#async-dispose" aria-label="Symbol.asyncDispose"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Sy</span><span class="ui-sidebar__label">Symbol.asyncDispose</span></a>
+					</div>
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">Events</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events" aria-label="Event model"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ev</span><span class="ui-sidebar__label">Event model</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-on" aria-label="on()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">On</span><span class="ui-sidebar__label">on()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-once" aria-label="once()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">On</span><span class="ui-sidebar__label">once()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-emit" aria-label="emit()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Em</span><span class="ui-sidebar__label">emit()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-clear" aria-label="clear()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Cl</span><span class="ui-sidebar__label">clear()</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-priority" aria-label="Priority"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Pr</span><span class="ui-sidebar__label">Priority</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-cancel" aria-label="Canceling"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ca</span><span class="ui-sidebar__label">Canceling</span></a>
+					</div>
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">Contracts</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#delivery" aria-label="Event delivery"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ev</span><span class="ui-sidebar__label">Event delivery</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#signals" aria-label="Abort signal"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ab</span><span class="ui-sidebar__label">Abort signal</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#children" aria-label="Child lifecycles"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ch</span><span class="ui-sidebar__label">Child lifecycles</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#ordering" aria-label="Cleanup order"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Cl</span><span class="ui-sidebar__label">Cleanup order</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#errors" aria-label="Errors"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Er</span><span class="ui-sidebar__label">Errors</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#late-registration" aria-label="Late registration"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">La</span><span class="ui-sidebar__label">Late registration</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#types" aria-label="Exported types"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ex</span><span class="ui-sidebar__label">Exported types</span></a>
+					</div>
+					<div class="ui-sidebar__group">
+						<span class="ui-sidebar__group-label">Guides</span>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/docs/guide/getting-started.md" rel="noopener" aria-label="Getting started"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ge</span><span class="ui-sidebar__label">Getting started</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/docs/guide/ownership.md" rel="noopener" aria-label="Ownership"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ow</span><span class="ui-sidebar__label">Ownership</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/docs/guide/events.md" rel="noopener" aria-label="Events"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ev</span><span class="ui-sidebar__label">Events</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/docs/guide/async.md" rel="noopener" aria-label="Async teardown"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">As</span><span class="ui-sidebar__label">Async teardown</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/docs/guide/memory-safety.md" rel="noopener" aria-label="Memory safety"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Me</span><span class="ui-sidebar__label">Memory safety</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="https://github.com/gottheflag/lifecycle/blob/main/CHANGELOG.md" rel="noopener" aria-label="Changelog"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ch</span><span class="ui-sidebar__label">Changelog</span></a>
+					</div>
 			</nav>
 		</aside>
+		<label class="ui-sidebar__backdrop" for="docs-sidebar-toggle" aria-hidden="true"></label>
 
-		<main id="content" class="content">
-			<section id="overview" class="hero doc-section" data-search="overview lifecycle resource events cleanup ownership version 0.2.0">
-				<p class="eyebrow">Reference</p>
+		<div class="docs-main">
+			<header class="docs-topbar">
+				<label class="ui-btn ui-outline ui-sm docs-menu" for="docs-sidebar-toggle">Menu</label>
+				<label class="docs-search" for="docs-search">
+					<span class="ui-sr-only">Search the API</span>
+					<input id="docs-search" class="ui-outline" type="search" placeholder="Search API…" autocomplete="off">
+				</label>
+				<span class="docs-shortcut" aria-hidden="true"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+			</header>
+
+			<main id="content" class="docs-content">
+			<section id="overview" class="doc-section docs-hero" data-search="overview lifecycle resource events cleanup ownership version 0.2.0">
+				<p class="docs-eyebrow">Reference</p>
 				<h1>Lifecycle</h1>
-				<p class="lead">Typed lifetime, event, and resource management for JavaScript and TypeScript.</p>
-				<div class="facts">
-					<div><span>Package</span><strong>@gottheflag/lifecycle</strong></div>
-					<div><span>Version</span><strong>0.2.0</strong></div>
-					<div><span>Modules</span><strong>ESM + CJS</strong></div>
-					<div><span>License</span><strong>Apache-2.0</strong></div>
+				<p class="docs-lead">Typed lifetime, event, and resource management for JavaScript and TypeScript. One <code>destroy()</code> ends every cleanup, resource, child and listener of a lifetime; listeners run by priority and can cancel an event.</p>
+				<dl class="ui-stats">
+					<div class="ui-stat"><dt>Package</dt><dd>@gottheflag/<wbr>lifecycle</dd></div>
+					<div class="ui-stat"><dt>Version</dt><dd>0.2.0</dd></div>
+					<div class="ui-stat"><dt>Modules</dt><dd>ESM + CJS</dd></div>
+					<div class="ui-stat"><dt>License</dt><dd>Apache-2.0</dd></div>
+				</dl>
+			</section>
+			<section id="installation" class="doc-section docs-block" data-search="installation install pnpm npm yarn bun package">
+				<p class="docs-eyebrow">Start</p>
+				<h2>Installation</h2>
+				<div class="ui-table-wrap">
+					<table class="ui-compact">
+						<tbody>
+						<tr><th scope="row">pnpm</th><td><code>pnpm add @gottheflag/lifecycle</code></td><td class="docs-copy"><button type="button" class="ui-outline ui-sm" data-copy="pnpm add @gottheflag/lifecycle">Copy</button></td></tr>
+						<tr><th scope="row">npm</th><td><code>npm install @gottheflag/lifecycle</code></td><td class="docs-copy"><button type="button" class="ui-outline ui-sm" data-copy="npm install @gottheflag/lifecycle">Copy</button></td></tr>
+						<tr><th scope="row">yarn</th><td><code>yarn add @gottheflag/lifecycle</code></td><td class="docs-copy"><button type="button" class="ui-outline ui-sm" data-copy="yarn add @gottheflag/lifecycle">Copy</button></td></tr>
+						<tr><th scope="row">bun</th><td><code>bun add @gottheflag/lifecycle</code></td><td class="docs-copy"><button type="button" class="ui-outline ui-sm" data-copy="bun add @gottheflag/lifecycle">Copy</button></td></tr>
+						</tbody>
+					</table>
 				</div>
 			</section>
-
-			<section id="installation" class="doc-section" data-search="installation install pnpm npm yarn bun package">
-				<div class="section-heading">
-					<p class="eyebrow">Start</p>
-					<h2>Installation</h2>
-				</div>
-				<div class="install-grid">
-					<div class="install-row"><span>pnpm</span><code>pnpm add @gottheflag/lifecycle</code><button class="copy" data-copy="pnpm add @gottheflag/lifecycle">Copy</button></div>
-					<div class="install-row"><span>npm</span><code>npm install @gottheflag/lifecycle</code><button class="copy" data-copy="npm install @gottheflag/lifecycle">Copy</button></div>
-					<div class="install-row"><span>yarn</span><code>yarn add @gottheflag/lifecycle</code><button class="copy" data-copy="yarn add @gottheflag/lifecycle">Copy</button></div>
-					<div class="install-row"><span>bun</span><code>bun add @gottheflag/lifecycle</code><button class="copy" data-copy="bun add @gottheflag/lifecycle">Copy</button></div>
-				</div>
-			</section>
-
-			<section id="requirements" class="doc-section reference-block" data-search="requirements compatibility node nodejs typescript suppressederror explicit resource management using">
-				<p class="eyebrow">Start</p>
+			<section id="requirements" class="doc-section docs-block" data-search="requirements compatibility node nodejs typescript suppressederror explicit resource management using">
+				<p class="docs-eyebrow">Start</p>
 				<h2>Requirements</h2>
-				<div class="type-list">
-					<div><code>Node.js</code><span>18.18.0 or newer.</span></div>
-					<div><code>TypeScript</code><span>5.2 or newer for TypeScript consumers.</span></div>
-					<div><code>SuppressedError</code><span>Runtimes without a native implementation need a polyfill only when both a using block body and its disposal throw.</span></div>
+				<div class="ui-table-wrap">
+					<table class="ui-strip">
+						<thead><tr><th>Name</th><th>Description</th></tr></thead>
+						<tbody>
+						<tr><td><code>Node.js</code></td><td>18.18.0 or newer.</td></tr>
+						<tr><td><code>TypeScript</code></td><td>5.2 or newer for TypeScript consumers.</td></tr>
+						<tr><td><code>SuppressedError</code></td><td>Runtimes without a native implementation need a polyfill only when both a using block body and its disposal throw.</td></tr>
+						</tbody>
+					</table>
 				</div>
 			</section>
-
-			<section id="exports" class="doc-section" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions">
-				<div class="section-heading">
-					<p class="eyebrow">Package surface</p>
-					<h2>Exports</h2>
-				</div>
-				<div class="symbol-table">
-					<div><code>Lifecycle</code><span>Class</span><p>Synchronous lifetime, ownership, cleanup, child, and event management.</p></div>
-					<div><code>AsyncLifecycle</code><span>Class</span><p>Asynchronous lifetime management with awaited teardown.</p></div>
-					<div><code>LifecycleOptions</code><span>Type</span><p>Constructor options accepted by <code>Lifecycle</code>.</p></div>
-					<div><code>LifecycleSignal</code><span>Type</span><p>Environment-agnostic structural contract for an abort-compatible signal.</p></div>
-					<div><code>NoEvents</code><span>Type</span><p>Empty event map used by lifecycles with no typed events.</p></div>
-					<div><code>Cleanup</code><span>Type</span><p>Synchronous cleanup callback.</p></div>
-					<div><code>AsyncCleanup</code><span>Type</span><p>Synchronous or asynchronous cleanup callback.</p></div>
-					<div><code>Destroyable</code><span>Type</span><p>Resource exposing synchronous <code>destroy()</code>.</p></div>
-					<div><code>AsyncDestroyable</code><span>Type</span><p>Resource exposing sync or async <code>destroy()</code>.</p></div>
-					<div><code>EventArguments</code><span>Type</span><p>Conditional argument tuple used by typed event emission.</p></div>
-					<div><code>EventListener</code><span>Type</span><p>Typed synchronous event listener.</p></div>
-					<div><code>Emission</code><span>Type</span><p>One delivery of an event; a listener calls <code>cancel()</code> on it.</p></div>
-					<div><code>ListenOptions</code><span>Type</span><p>Options of <code>on()</code> and <code>once()</code>: the listener's priority.</p></div>
+			<section id="whats-new" class="doc-section docs-block" data-search="what's new 0.2.0 changelog priority cancel emission emit boolean">
+				<p class="docs-eyebrow">Release</p>
+				<h2>What's new in 0.2.0</h2>
+				<div class="ui-table-wrap">
+					<table class="ui-strip">
+						<thead><tr><th>Name</th><th>Description</th></tr></thead>
+						<tbody>
+						<tr><td><code>priority</code></td><td><code>on()</code> and <code>once()</code> take <code>{ priority }</code>: higher first, equal priorities in order of registration. See <a href="#events-priority">Priority</a>.</td></tr>
+						<tr><td><code>cancel()</code></td><td>Listeners receive an <code>Emission</code> after the payload; <code>event.cancel()</code> stops the delivery. See <a href="#events-cancel">Canceling</a>.</td></tr>
+						<tr><td><code>emit(): boolean</code></td><td>Returns <code>false</code> when a listener canceled the event or the lifecycle is destroyed. A subclass that overrides <code>emit()</code> must now return a <code>boolean</code>.</td></tr>
+						<tr><td><code>performance</code></td><td>Adding and removing listeners is constant time however many an event has, and emitting no longer copies the listener list.</td></tr>
+						</tbody>
+					</table>
 				</div>
 			</section>
-
-			<section id="lifecycle" class="doc-section api-class" data-search="Lifecycle synchronous class">
-				<div class="class-heading">
-					<div><p class="eyebrow">Class</p><h2>Lifecycle&lt;TEvents&gt;</h2></div>
-					<span class="badge">sync</span>
+			<section id="exports" class="doc-section docs-block" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions">
+				<p class="docs-eyebrow">Package surface</p>
+				<h2>Exports</h2>
+				<div class="ui-table-wrap">
+					<table class="ui-strip">
+						<thead><tr><th>Name</th><th>Kind</th><th>Description</th></tr></thead>
+						<tbody>
+						<tr><td><code>Lifecycle</code></td><td><span class="ui-badge ui-subtle ui-info">Class</span></td><td>Synchronous lifetime, ownership, cleanup, child, and event management.</td></tr>
+						<tr><td><code>AsyncLifecycle</code></td><td><span class="ui-badge ui-subtle ui-info">Class</span></td><td>Asynchronous lifetime management with awaited teardown.</td></tr>
+						<tr><td><code>LifecycleOptions</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Constructor options accepted by <code>Lifecycle</code>.</td></tr>
+						<tr><td><code>LifecycleSignal</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Environment-agnostic structural contract for an abort-compatible signal.</td></tr>
+						<tr><td><code>NoEvents</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Empty event map used by lifecycles with no typed events.</td></tr>
+						<tr><td><code>Cleanup</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Synchronous cleanup callback.</td></tr>
+						<tr><td><code>AsyncCleanup</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Synchronous or asynchronous cleanup callback.</td></tr>
+						<tr><td><code>Destroyable</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Resource exposing synchronous <code>destroy()</code>.</td></tr>
+						<tr><td><code>AsyncDestroyable</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Resource exposing sync or async <code>destroy()</code>.</td></tr>
+						<tr><td><code>EventArguments</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Conditional argument tuple used by typed event emission.</td></tr>
+						<tr><td><code>EventListener</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Typed synchronous event listener.</td></tr>
+						<tr><td><code>Emission</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>One delivery of an event; a listener calls <code>cancel()</code> on it.</td></tr>
+						<tr><td><code>ListenOptions</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Options of <code>on()</code> and <code>once()</code>: the listener's priority.</td></tr>
+						</tbody>
+					</table>
 				</div>
+			</section>
+			<section id="lifecycle" class="doc-section docs-group" data-search="Lifecycle synchronous class">
+				<p class="docs-eyebrow">Class</p>
+				<h2>Lifecycle&lt;TEvents&gt; <span class="ui-badge ui-info ui-subtle">sync</span></h2>
 				<p>Owns everything associated with one synchronous lifetime: deferred cleanup, destroyable resources, child lifecycles, and typed event listeners.</p>
-				<div class="signature">class Lifecycle&lt;TEvents extends object = NoEvents&gt;</div>
+				<pre class="docs-code"><code>class Lifecycle&lt;TEvents extends object = NoEvents&gt;</code></pre>
 			</section>
-
-			<article id="lifecycle-constructor" class="api-card doc-section" data-search="Lifecycle constructor options signal LifecycleSignal">
-				<div class="api-title"><h3>constructor</h3><span>Lifecycle</span></div>
-				<div class="signature">new Lifecycle&lt;TEvents&gt;(options?: LifecycleOptions)</div>
+			<article id="lifecycle-constructor" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle constructor options signal LifecycleSignal">
+				<header><h3>constructor</h3><span class="ui-badge ui-subtle">Lifecycle</span></header>
+				<pre class="docs-code"><code>new Lifecycle&lt;TEvents&gt;(options?: LifecycleOptions)</code></pre>
 				<p>Creates a synchronous lifecycle. When an abort-compatible signal is supplied, aborting that signal destroys the lifecycle. An already-aborted signal creates an already-destroyed lifecycle.</p>
 			</article>
-
-			<article id="lifecycle-destroyed" class="api-card doc-section" data-search="Lifecycle destroyed getter boolean">
-				<div class="api-title"><h3>destroyed</h3><span>getter</span></div>
-				<div class="signature">get destroyed(): boolean</div>
+			<article id="lifecycle-destroyed" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle destroyed getter boolean">
+				<header><h3>destroyed</h3><span class="ui-badge ui-subtle">getter</span></header>
+				<pre class="docs-code"><code>get destroyed(): boolean</code></pre>
 				<p>Indicates whether destruction has started. Once true, it never becomes false.</p>
 			</article>
-
-			<article id="lifecycle-defer" class="api-card doc-section" data-search="Lifecycle defer cleanup early exactly once">
-				<div class="api-title"><h3>defer()</h3><span>cleanup</span></div>
-				<div class="signature">defer&lt;TCleanup extends Cleanup&gt;(cleanup: TCleanup): Cleanup</div>
+			<article id="lifecycle-defer" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle defer cleanup early exactly once">
+				<header><h3>defer()</h3><span class="ui-badge ui-subtle">cleanup</span></header>
+				<pre class="docs-code"><code>defer&lt;TCleanup extends Cleanup&gt;(cleanup: TCleanup): Cleanup</code></pre>
 				<p>Registers synchronous cleanup work. Returns an exactly-once cleanup function that can execute the registered cleanup early and remove it from lifecycle teardown.</p>
-				<ul class="contract"><li>Async cleanup callbacks are rejected by the type system.</li><li>Registration after destruction executes immediately.</li><li>Repeated execution is ignored.</li></ul>
+				<ul class="docs-contract"><li>Async cleanup callbacks are rejected by the type system.</li><li>Registration after destruction executes immediately.</li><li>Repeated execution is ignored.</li></ul>
 			</article>
-
-			<article id="lifecycle-own" class="api-card doc-section" data-search="Lifecycle own resource Destroyable destroy">
-				<div class="api-title"><h3>own()</h3><span>resource</span></div>
-				<div class="signature">own&lt;TResource extends Destroyable&gt;(resource: TResource): TResource</div>
+			<article id="lifecycle-own" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle own resource Destroyable destroy">
+				<header><h3>own()</h3><span class="ui-badge ui-subtle">resource</span></header>
+				<pre class="docs-code"><code>own&lt;TResource extends Destroyable&gt;(resource: TResource): TResource</code></pre>
 				<p>Registers a synchronous destroyable resource with the lifecycle and returns the same resource unchanged.</p>
-				<ul class="contract"><li>The resource must expose synchronous <code>destroy(): void</code>.</li><li>Owned resources participate in normal reverse-order teardown.</li><li>Ownership after destruction destroys the resource immediately.</li></ul>
+				<ul class="docs-contract"><li>The resource must expose synchronous <code>destroy(): void</code>.</li><li>Owned resources participate in normal reverse-order teardown.</li><li>Ownership after destruction destroys the resource immediately.</li></ul>
 			</article>
-
-			<article id="lifecycle-child" class="api-card doc-section" data-search="Lifecycle child children events ownership">
-				<div class="api-title"><h3>child()</h3><span>hierarchy</span></div>
-				<div class="signature">child&lt;TChildEvents extends object = NoEvents&gt;(): Lifecycle&lt;TChildEvents&gt;</div>
+			<article id="lifecycle-child" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle child children events ownership">
+				<header><h3>child()</h3><span class="ui-badge ui-subtle">hierarchy</span></header>
+				<pre class="docs-code"><code>child&lt;TChildEvents extends object = NoEvents&gt;(): Lifecycle&lt;TChildEvents&gt;</code></pre>
 				<p>Creates an independently typed child lifecycle owned by the parent. Destroying the child early detaches it from the parent. Destroying the parent destroys every still-owned child.</p>
 			</article>
-
-			<article id="lifecycle-destroy" class="api-card doc-section" data-search="Lifecycle destroy teardown LIFO errors listeners">
-				<div class="api-title"><h3>destroy()</h3><span>termination</span></div>
-				<div class="signature">destroy(): void</div>
+			<article id="lifecycle-destroy" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle destroy teardown LIFO errors listeners">
+				<header><h3>destroy()</h3><span class="ui-badge ui-subtle">termination</span></header>
+				<pre class="docs-code"><code>destroy(): void</code></pre>
 				<p>Ends the lifecycle exactly once. Event delivery stops first, then active cleanup entries run in reverse registration order. Every cleanup is attempted even when another cleanup throws.</p>
 			</article>
-
-			<article id="lifecycle-dispose" class="api-card doc-section" data-search="Lifecycle Symbol.dispose using explicit resource management">
-				<div class="api-title"><h3>Symbol.dispose</h3><span>disposal</span></div>
-				<div class="signature">[Symbol.dispose](): void</div>
+			<article id="lifecycle-dispose" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="Lifecycle Symbol.dispose using explicit resource management">
+				<header><h3>Symbol.dispose</h3><span class="ui-badge ui-subtle">disposal</span></header>
+				<pre class="docs-code"><code>[Symbol.dispose](): void</code></pre>
 				<p>Delegates to <code>destroy()</code> and makes the lifecycle compatible with synchronous explicit resource management.</p>
 			</article>
-
-			<section id="async-lifecycle" class="doc-section api-class" data-search="AsyncLifecycle asynchronous class await async cleanup">
-				<div class="class-heading">
-					<div><p class="eyebrow">Class</p><h2>AsyncLifecycle&lt;TEvents&gt;</h2></div>
-					<span class="badge">async</span>
-				</div>
+			<section id="async-lifecycle" class="doc-section docs-group" data-search="AsyncLifecycle asynchronous class await async cleanup">
+				<p class="docs-eyebrow">Class</p>
+				<h2>AsyncLifecycle&lt;TEvents&gt; <span class="ui-badge ui-info ui-subtle">async</span></h2>
 				<p>Asynchronous counterpart to <code>Lifecycle</code>. Cleanup entries may return promises and are awaited sequentially in reverse registration order. Event dispatch remains synchronous.</p>
-				<div class="signature">class AsyncLifecycle&lt;TEvents extends object = NoEvents&gt;</div>
+				<pre class="docs-code"><code>class AsyncLifecycle&lt;TEvents extends object = NoEvents&gt;</code></pre>
 			</section>
-
-			<article id="async-destroyed" class="api-card doc-section" data-search="AsyncLifecycle destroyed getter">
-				<div class="api-title"><h3>destroyed</h3><span>getter</span></div>
-				<div class="signature">get destroyed(): boolean</div>
+			<article id="async-destroyed" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle destroyed getter">
+				<header><h3>destroyed</h3><span class="ui-badge ui-subtle">getter</span></header>
+				<pre class="docs-code"><code>get destroyed(): boolean</code></pre>
 				<p>Indicates whether asynchronous destruction has started. It may be true while cleanup work is still being awaited.</p>
 			</article>
-
-			<article id="async-defer" class="api-card doc-section" data-search="AsyncLifecycle defer async cleanup early">
-				<div class="api-title"><h3>defer()</h3><span>cleanup</span></div>
-				<div class="signature">defer(cleanup: AsyncCleanup): AsyncCleanup</div>
+			<article id="async-defer" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle defer async cleanup early">
+				<header><h3>defer()</h3><span class="ui-badge ui-subtle">cleanup</span></header>
+				<pre class="docs-code"><code>defer(cleanup: AsyncCleanup): AsyncCleanup</code></pre>
 				<p>Registers synchronous or asynchronous cleanup work and returns an exactly-once cleanup function that may be awaited when executed early.</p>
-				<ul class="contract"><li>Registration after destruction throws.</li><li>Cleanup is awaited during destruction.</li><li>Repeated execution is ignored.</li></ul>
+				<ul class="docs-contract"><li>Registration after destruction throws.</li><li>Cleanup is awaited during destruction.</li><li>Repeated execution is ignored.</li></ul>
 			</article>
-
-			<article id="async-own" class="api-card doc-section" data-search="AsyncLifecycle own AsyncDestroyable resource">
-				<div class="api-title"><h3>own()</h3><span>resource</span></div>
-				<div class="signature">own&lt;TResource extends AsyncDestroyable&gt;(resource: TResource): TResource</div>
+			<article id="async-own" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle own AsyncDestroyable resource">
+				<header><h3>own()</h3><span class="ui-badge ui-subtle">resource</span></header>
+				<pre class="docs-code"><code>own&lt;TResource extends AsyncDestroyable&gt;(resource: TResource): TResource</code></pre>
 				<p>Owns a resource whose <code>destroy()</code> method may complete synchronously or return a promise-like value.</p>
 			</article>
-
-			<article id="async-child" class="api-card doc-section" data-search="AsyncLifecycle child hierarchy">
-				<div class="api-title"><h3>child()</h3><span>hierarchy</span></div>
-				<div class="signature">child&lt;TChildEvents extends object = NoEvents&gt;(): AsyncLifecycle&lt;TChildEvents&gt;</div>
+			<article id="async-child" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle child hierarchy">
+				<header><h3>child()</h3><span class="ui-badge ui-subtle">hierarchy</span></header>
+				<pre class="docs-code"><code>child&lt;TChildEvents extends object = NoEvents&gt;(): AsyncLifecycle&lt;TChildEvents&gt;</code></pre>
 				<p>Creates an independently typed asynchronous child owned by the parent. Early child destruction detaches it from parent teardown.</p>
 			</article>
-
-			<article id="async-destroy" class="api-card doc-section" data-search="AsyncLifecycle destroy Promise LIFO concurrent same promise AggregateError">
-				<div class="api-title"><h3>destroy()</h3><span>termination</span></div>
-				<div class="signature">destroy(): Promise&lt;void&gt;</div>
+			<article id="async-destroy" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle destroy Promise LIFO concurrent same promise AggregateError">
+				<header><h3>destroy()</h3><span class="ui-badge ui-subtle">termination</span></header>
+				<pre class="docs-code"><code>destroy(): Promise&lt;void&gt;</code></pre>
 				<p>Starts teardown once and returns the destruction promise. Cleanup entries are awaited sequentially in reverse registration order. Concurrent calls receive the same promise.</p>
 			</article>
-
-			<article id="async-dispose" class="api-card doc-section" data-search="AsyncLifecycle Symbol.asyncDispose await using explicit resource management">
-				<div class="api-title"><h3>Symbol.asyncDispose</h3><span>disposal</span></div>
-				<div class="signature">[Symbol.asyncDispose](): Promise&lt;void&gt;</div>
+			<article id="async-dispose" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="AsyncLifecycle Symbol.asyncDispose await using explicit resource management">
+				<header><h3>Symbol.asyncDispose</h3><span class="ui-badge ui-subtle">disposal</span></header>
+				<pre class="docs-code"><code>[Symbol.asyncDispose](): Promise&lt;void&gt;</code></pre>
 				<p>Delegates to <code>destroy()</code> and makes the lifecycle compatible with asynchronous explicit resource management.</p>
 			</article>
-
-			<section id="events" class="doc-section api-class" data-search="events Eventful typed event model listeners emit">
-				<div class="class-heading"><div><p class="eyebrow">Shared API</p><h2>Typed events</h2></div><span class="badge">sync dispatch</span></div>
-				<p>Both lifecycle classes expose the same typed synchronous event API. Event spaces belong to each lifecycle independently and do not inherit or bubble between parent and child lifecycles.</p>
+			<section id="events" class="doc-section docs-group" data-search="events Eventful typed event model listeners emit">
+				<p class="docs-eyebrow">Shared API</p>
+				<h2>Typed events <span class="ui-badge ui-info ui-subtle">sync dispatch</span></h2>
+				<p>Both lifecycle classes expose the same typed synchronous event API. Event spaces belong to each lifecycle independently and do not inherit or bubble between parent and child lifecycles. Listeners are called by <a href="#events-priority">priority</a>, receive the payload and then the emission, and any of them can <a href="#events-cancel">cancel</a> the event.</p>
 			</section>
-
-			<article id="events-on" class="api-card doc-section" data-search="events on listener subscribe cleanup off">
-				<div class="api-title"><h3>on()</h3><span>event</span></div>
-				<div class="signature">on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</div>
+			<article id="events-on" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events on listener subscribe cleanup off">
+				<header><h3>on()</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</code></pre>
 				<p>Registers a synchronous listener for an event key. The listener receives the payload (when the event has one) and then the <code>Emission</code>. <code>options.priority</code> orders it among the other listeners. Returns an exactly-once unsubscribe function.</p>
 			</article>
-
-			<article id="events-once" class="api-card doc-section" data-search="events once listener one time">
-				<div class="api-title"><h3>once()</h3><span>event</span></div>
-				<div class="signature">once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</div>
+			<article id="events-once" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events once listener one time">
+				<header><h3>once()</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</code></pre>
 				<p>Registers a synchronous listener that unsubscribes before its first invocation. Returns an unsubscribe function for cancellation before emission.</p>
 			</article>
-
-			<article id="events-emit" class="api-card doc-section" data-search="events emit payload void EventArguments errors">
-				<div class="api-title"><h3>emit()</h3><span>event</span></div>
-				<div class="signature">emit&lt;TKey extends keyof TEvents&gt;(type: TKey, ...args: EventArguments&lt;TEvents[TKey]&gt;): boolean</div>
+			<article id="events-emit" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events emit payload void EventArguments errors">
+				<header><h3>emit()</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>emit&lt;TKey extends keyof TEvents&gt;(type: TKey, ...args: EventArguments&lt;TEvents[TKey]&gt;): boolean</code></pre>
 				<p>Synchronously dispatches an event to the listeners registered on that lifecycle, highest priority first. Void events require no payload. Returns <code>false</code> when a listener canceled the event and when the lifecycle is destroyed (emission after destruction calls nobody), <code>true</code> otherwise.</p>
 			</article>
-
-			<article id="events-clear" class="api-card doc-section" data-search="events clear listeners all event type">
-				<div class="api-title"><h3>clear()</h3><span>event</span></div>
-				<div class="signature">clear(): void<br>clear&lt;TKey extends keyof TEvents&gt;(type: TKey): void</div>
+			<article id="events-clear" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events clear listeners all event type">
+				<header><h3>clear()</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>clear(): void
+clear&lt;TKey extends keyof TEvents&gt;(type: TKey): void</code></pre>
 				<p>Removes every event listener or every listener for one event key. It does not run deferred cleanup, destroy resources, or destroy child lifecycles.</p>
 			</article>
-
-			<article id="events-priority" class="api-card doc-section" data-search="events priority order ListenOptions higher first">
-				<div class="api-title"><h3>Priority</h3><span>event</span></div>
-				<div class="signature">lifecycle.on("save", listener, { priority: 10 })</div>
+			<article id="events-priority" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events priority order ListenOptions higher first">
+				<header><h3>Priority</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>lifecycle.on("save", listener, { priority: 10 })</code></pre>
 				<p>Listeners with a higher priority are called first. Listeners with the same priority are called in the order they were added. The default is <code>0</code>; negative numbers run after it. A priority that is not a finite number throws a <code>RangeError</code>.</p>
 			</article>
-
-			<article id="events-cancel" class="api-card doc-section" data-search="events cancel canceled Emission stop delivery emit false">
-				<div class="api-title"><h3>Canceling</h3><span>event</span></div>
-				<div class="signature">lifecycle.on("save", (name, event) =&gt; { event.cancel(); })<br>if (lifecycle.emit("save", name)) { /* nobody canceled */ }</div>
+			<article id="events-cancel" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events cancel canceled Emission stop delivery emit false">
+				<header><h3>Canceling</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>lifecycle.on("save", (name, event) =&gt; { event.cancel(); })
+if (lifecycle.emit("save", name)) { /* nobody canceled */ }</code></pre>
 				<p>A listener calls <code>event.cancel()</code> to stop the delivery: listeners after it are not called and know nothing of the event, and <code>emit()</code> returns <code>false</code>, so the emitter can skip the work the event announced. Listeners of <code>void</code> events receive the emission as their only argument. <code>event.canceled</code> tells whether the delivery was canceled; calling <code>cancel()</code> after the delivery ended does nothing. Errors thrown by listeners before a cancel are still thrown together as an <code>AggregateError</code>.</p>
 			</article>
-
-			<section id="signals" class="doc-section reference-block" data-search="signal LifecycleSignal AbortSignal LifecycleOptions abort destroy constructor">
-				<p class="eyebrow">Contract</p>
+			<section id="delivery" class="doc-section docs-block" data-search="delivery order priority during emission added removed once listener">
+				<p class="docs-eyebrow">Contract</p>
+				<h2>Event delivery</h2>
+				<p>An emission calls the listeners registered when it started, highest priority first and equal priorities in order of registration. A listener added during an emission waits for the next one; a listener removed during an emission is not called if its turn has not come. A <code>once</code> listener is removed before it runs, so emitting the same event from inside it does not call it again. A canceled emission calls nobody after the listener that canceled it.</p>
+			</section>
+			<section id="signals" class="doc-section docs-block" data-search="signal LifecycleSignal AbortSignal LifecycleOptions abort destroy constructor">
+				<p class="docs-eyebrow">Contract</p>
 				<h2>Abort signal</h2>
-				<div class="signature">interface LifecycleOptions { signal?: LifecycleSignal }</div>
+				<pre class="docs-code"><code>interface LifecycleOptions { signal?: LifecycleSignal }</code></pre>
 				<p><code>Lifecycle</code> accepts an abort-compatible signal. Aborting it triggers synchronous destruction. Manual destruction removes the abort listener. <code>AsyncLifecycle</code> currently has no signal constructor option.</p>
 			</section>
-
-			<section id="children" class="doc-section reference-block" data-search="children child parent event isolation detach ownership">
-				<p class="eyebrow">Contract</p>
+			<section id="children" class="doc-section docs-block" data-search="children child parent event isolation detach ownership">
+				<p class="docs-eyebrow">Contract</p>
 				<h2>Child lifecycles</h2>
 				<p>Children are ownership relationships, not event inheritance. A child may have a different event map. Parent destruction destroys live children; early child destruction detaches that child from its parent.</p>
 			</section>
-
-			<section id="ordering" class="doc-section reference-block" data-search="cleanup ordering LIFO reverse registration destroy order">
-				<p class="eyebrow">Contract</p>
+			<section id="ordering" class="doc-section docs-block" data-search="cleanup ordering LIFO reverse registration destroy order">
+				<p class="docs-eyebrow">Contract</p>
 				<h2>Cleanup order</h2>
 				<p>Active cleanup entries are executed in reverse registration order. This applies to deferred callbacks, owned resources, and children because each is represented in the same teardown sequence.</p>
 			</section>
-
-			<section id="errors" class="doc-section reference-block" data-search="errors AggregateError SuppressedError cleanup failures event listener failures">
-				<p class="eyebrow">Contract</p>
+			<section id="errors" class="doc-section docs-block" data-search="errors AggregateError SuppressedError RangeError priority cancel cleanup failures event listener failures">
+				<p class="docs-eyebrow">Contract</p>
 				<h2>Errors</h2>
-				<p>Destruction attempts every active cleanup even when earlier cleanup fails. Multiple failures are reported through <code>AggregateError</code>. Event emission also completes listener delivery before collected listener failures are reported.</p>
+				<p>Destruction attempts every active cleanup even when earlier cleanup fails. Multiple failures are reported through <code>AggregateError</code>. Event emission also completes listener delivery before collected listener failures are reported; a listener that throws does not stop the others. A cancel still stops delivery after the listener that called it, and the failures of the listeners before it are still reported. A priority that is not a finite number throws a <code>RangeError</code> from <code>on()</code> or <code>once()</code>.</p>
 			</section>
-
-			<section id="late-registration" class="doc-section reference-block" data-search="late registration destroyed Lifecycle AsyncLifecycle defer own child on once">
-				<p class="eyebrow">Contract</p>
+			<section id="late-registration" class="doc-section docs-block" data-search="late registration destroyed Lifecycle AsyncLifecycle defer own child on once">
+				<p class="docs-eyebrow">Contract</p>
 				<h2>Late registration</h2>
-				<div class="comparison">
-					<div><strong>Lifecycle</strong><p><code>defer()</code> after destruction executes immediately. Consequently, late <code>own()</code> destroys immediately and late <code>child()</code> returns an already-destroyed child. New event subscriptions are rejected.</p></div>
-					<div><strong>AsyncLifecycle</strong><p>New cleanup, ownership, child, and event subscriptions are rejected after destruction starts because asynchronous cleanup cannot be completed synchronously at registration time.</p></div>
+				<div class="docs-pair">
+					<div class="ui-card ui-vertical"><strong>Lifecycle</strong><p><code>defer()</code> after destruction executes immediately. Consequently, late <code>own()</code> destroys immediately and late <code>child()</code> returns an already-destroyed child. New event subscriptions are rejected.</p></div>
+					<div class="ui-card ui-vertical"><strong>AsyncLifecycle</strong><p>New cleanup, ownership, child, and event subscriptions are rejected after destruction starts because asynchronous cleanup cannot be completed synchronously at registration time.</p></div>
 				</div>
 			</section>
-
-			<section id="types" class="doc-section reference-block" data-search="types Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener LifecycleOptions LifecycleSignal NoEvents">
-				<p class="eyebrow">Reference</p>
+			<section id="types" class="doc-section docs-block" data-search="types Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions LifecycleOptions LifecycleSignal NoEvents">
+				<p class="docs-eyebrow">Reference</p>
 				<h2>Exported types</h2>
-				<div class="type-list">
-					<div><code>Cleanup</code><span>() =&gt; void</span></div>
-					<div><code>AsyncCleanup</code><span>() =&gt; void | PromiseLike&lt;void&gt;</span></div>
-					<div><code>Destroyable</code><span>{ destroy(): void }</span></div>
-					<div><code>AsyncDestroyable</code><span>{ destroy(): void | PromiseLike&lt;void&gt; }</span></div>
-					<div><code>LifecycleOptions</code><span>{ signal?: LifecycleSignal }</span></div>
-					<div><code>LifecycleSignal</code><span>{ readonly aborted: boolean; addEventListener(...); removeEventListener(...) }</span></div>
-					<div><code>NoEvents</code><span>Record&lt;never, never&gt;</span></div>
-					<div><code>EventArguments&lt;TPayload&gt;</code><span>void payload → []; otherwise [payload]</span></div>
-					<div><code>EventListener&lt;TPayload&gt;</code><span>(...[payload], event: Emission) =&gt; void</span></div>
-					<div><code>Emission</code><span>{ readonly canceled: boolean; cancel(): void }</span></div>
-					<div><code>ListenOptions</code><span>{ priority?: number }</span></div>
+				<div class="ui-table-wrap">
+					<table class="ui-strip">
+						<thead><tr><th>Name</th><th>Description</th></tr></thead>
+						<tbody>
+						<tr><td><code>Cleanup</code></td><td>() =&gt; void</td></tr>
+						<tr><td><code>AsyncCleanup</code></td><td>() =&gt; void | PromiseLike&lt;void&gt;</td></tr>
+						<tr><td><code>Destroyable</code></td><td>{ destroy(): void }</td></tr>
+						<tr><td><code>AsyncDestroyable</code></td><td>{ destroy(): void | PromiseLike&lt;void&gt; }</td></tr>
+						<tr><td><code>LifecycleOptions</code></td><td>{ signal?: LifecycleSignal }</td></tr>
+						<tr><td><code>LifecycleSignal</code></td><td>{ readonly aborted: boolean; addEventListener(...); removeEventListener(...) }</td></tr>
+						<tr><td><code>NoEvents</code></td><td>Record&lt;never, never&gt;</td></tr>
+						<tr><td><code>EventArguments&lt;TPayload&gt;</code></td><td>void payload → []; otherwise [payload]</td></tr>
+						<tr><td><code>EventListener&lt;TPayload&gt;</code></td><td>(...[payload], event: Emission) =&gt; void</td></tr>
+						<tr><td><code>Emission</code></td><td>{ readonly canceled: boolean; cancel(): void }</td></tr>
+						<tr><td><code>ListenOptions</code></td><td>{ priority?: number }</td></tr>
+						</tbody>
+					</table>
 				</div>
 			</section>
 
-			<footer>
-				<span>@gottheflag/lifecycle</span>
-				<span>v0.2.0 · Static API reference · no server required</span>
-			</footer>
-		</main>
-	</div>
+				<div id="empty-state" class="ui-empty" hidden>
+					<h3 class="ui-empty-title">No API entries matched.</h3>
+					<p>Try another search term.</p>
+				</div>
+			</main>
 
-	<div id="empty-state" class="empty-state" hidden>
-		<strong>No API entries matched.</strong>
-		<span>Try another search term.</span>
+			<footer class="docs-footer">
+				<hr>
+				<span>@gottheflag/lifecycle · v0.2.0 · Static API reference, no server required</span>
+			</footer>
+		</div>
 	</div>
 
 	<script src="./docs.js"></script>

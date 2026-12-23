@@ -5,7 +5,20 @@ pnpm install
 pnpm check            # typecheck, lint, tests, then pack and install the package
 pnpm test             # Vitest suite
 pnpm playground       # interactive leak and teardown checks in the browser
+pnpm docs:ui          # copy the @gottheflag/ui styles the API reference links into docs/ui
 ```
+
+## The API reference
+
+`docs/index.html` is built on `@gottheflag/ui` (a dev dependency, pinned to
+one version). The page links each component it uses as `./ui/<name>.css`;
+`pnpm docs:ui` reads those links and copies the matching files from the
+installed package into `docs/ui`, so the page works offline, inside the
+published package and on GitHub Pages. `docs/ui` is committed.
+`pnpm check:docs` (part of `pnpm check` and CI) fails when `docs/ui` differs
+from the installed version, or holds a file the page no longer links. To use
+another component, add its link and run `pnpm docs:ui`; to update ui, change
+its version in `package.json`, run `pnpm install` and `pnpm docs:ui`.
 
 ## What is tested
 
