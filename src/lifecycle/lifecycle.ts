@@ -1,13 +1,18 @@
-import { Eventful } from "./eventful.js";
-import { throwCollectedErrors } from "./errors.js";
+/**
+ * Copyright (c) Got The Flag (GTF)
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { throwCollectedErrors } from "../errors.js";
+import { Eventful } from "../events/eventful.js";
+import type { LifecycleOptions } from "../options.js";
 import type {
 	Cleanup,
 	Destroyable,
-	LifecycleOptions,
 	NoEvents,
 	RejectPromiseReturn,
 	SyncDestroyable,
-} from "./types.js";
+} from "../types.js";
 
 type CleanupEntry = {
 	cleanup: Cleanup;
@@ -134,7 +139,9 @@ export class Lifecycle<
 	 * registration order. Every cleanup is attempted even when another fails.
 	 */
 	destroy(): void {
-		if (this.#destroyed) return;
+		if (this.#destroyed) {
+			return;
+		}
 
 		this.#destroyed = true;
 
@@ -181,7 +188,9 @@ export class Lifecycle<
 	}
 
 	#run(entry: CleanupEntry): void {
-		if (!entry.active) return;
+		if (!entry.active) {
+			return;
+		}
 
 		entry.active = false;
 		this.#cleanups.delete(entry);
@@ -189,7 +198,9 @@ export class Lifecycle<
 	}
 
 	#detach(entry: CleanupEntry): void {
-		if (!entry.active) return;
+		if (!entry.active) {
+			return;
+		}
 
 		entry.active = false;
 		this.#cleanups.delete(entry);

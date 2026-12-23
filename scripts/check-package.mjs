@@ -169,9 +169,25 @@ try {
 
 	if (
 		!installedDocs.includes(`API Reference · ${installedPackage.version}`)
-		|| !installedDocs.includes(`<span>Version</span><strong>${installedPackage.version}</strong>`)
+		|| !installedDocs.includes(`<dt>Version</dt><dd>${installedPackage.version}</dd>`)
 	) {
 		throw new Error("Published documentation version does not match package.json.");
+	}
+
+	const linkedStyles = [
+		...installedDocs.matchAll(/href="\.\/ui\/([a-z-]+\.css)"/g),
+	].map((match) => match[ 1 ]);
+
+	if (!linkedStyles.length) {
+		throw new Error("Published documentation links no @gottheflag/ui styles.");
+	}
+
+	for (const file of linkedStyles) {
+		const css = await readFile(path.join(installedRoot, "docs", "ui", file), "utf8").catch(() => "");
+
+		if (!css.includes("@gottheflag/ui")) {
+			throw new Error(`Published package is missing docs/ui/${file}.`);
+		}
 	}
 
 	if (!esmDeclarations.startsWith(disposableReference)) {

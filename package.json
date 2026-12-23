@@ -1,6 +1,6 @@
 {
 	"name": "@gottheflag/lifecycle",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Lifetime, event, and resource management.",
 	"type": "module",
 	"main": "./dist/index.cjs",
@@ -22,6 +22,7 @@
 		"dist",
 		"docs",
 		"README.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"sideEffects": false,
@@ -29,7 +30,7 @@
 		"node": ">=18.18.0"
 	},
 	"scripts": {
-		"build": "tsup && pnpm build:types",
+		"build": "tsup && pnpm build:types && pnpm docs:ui",
 		"build:types": "tsc --emitDeclarationOnly --declaration --declarationMap && tsc --emitDeclarationOnly --declaration --declarationMap --outDir ./dist/cjs && node ./scripts/write-cjs-package.mjs",
 		"test": "vitest run",
 		"test:watch": "vitest",
@@ -40,8 +41,10 @@
 		"typecheck:playground": "tsc --noEmit -p tsconfig.playground.json",
 		"lint": "eslint . --max-warnings=0",
 		"lint:fix": "eslint . --fix --max-warnings=0",
+		"docs:ui": "node ./scripts/docs-ui.mjs",
+		"check:docs": "node ./scripts/docs-ui.mjs --check",
 		"check:package": "pnpm build && node ./scripts/check-package.mjs",
-		"check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:package",
+		"check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:docs && pnpm check:package",
 		"prepack": "pnpm build"
 	},
 	"keywords": [
@@ -71,6 +74,7 @@
 	"packageManager": "pnpm@11.0.9",
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@gottheflag/ui": "0.1.0-beta.2",
 		"eslint": "^10.8.1",
 		"tsup": "^8.5.1",
 		"typescript": "^6.0.3",

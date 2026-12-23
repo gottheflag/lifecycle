@@ -46,6 +46,9 @@ jobs:
             - name: Test
               run: pnpm test
 
+            - name: Docs styles match @gottheflag/ui
+              run: pnpm check:docs
+
             - name: Package smoke test
               run: pnpm check:package
 
