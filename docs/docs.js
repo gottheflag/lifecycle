@@ -1,6 +1,8 @@
 const search = document.querySelector("#docs-search");
 const sections = [...document.querySelectorAll(".doc-section")];
 const navLinks = [...document.querySelectorAll("#docs-nav a[href^='#']")];
+const guideLinks = [...document.querySelectorAll("#docs-nav a:not([href^='#'])")];
+const navGroups = [...document.querySelectorAll("#docs-nav .ui-sidebar__group")];
 const emptyState = document.querySelector("#empty-state");
 
 function normalize(value) {
@@ -25,7 +27,19 @@ function applySearch() {
 		link.classList.toggle("hidden-by-search", Boolean(query) && target?.classList.contains("hidden-by-search"));
 	}
 
+	// Guides live on other pages: they match by their own title.
+	for (const link of guideLinks) {
+		link.classList.toggle("hidden-by-search", Boolean(query) && !normalize(link.textContent ?? "").includes(query));
+	}
+
+	// A group with no link left shows no lonely heading.
+	for (const group of navGroups) {
+		const links = [...group.querySelectorAll("a")];
+		group.classList.toggle("hidden-by-search", links.every((link) => link.classList.contains("hidden-by-search")));
+	}
+
 	emptyState.hidden = visible !== 0;
+	updateCurrent();
 }
 
 search.addEventListener("input", applySearch);
@@ -96,29 +110,71 @@ for (const button of document.querySelectorAll("[data-copy]")) {
 	});
 }
 
-const observer = new IntersectionObserver((entries) => {
-	const visible = entries
-		.filter((entry) => entry.isIntersecting)
-		.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+// The current section is the last one whose top has passed under the top
+// bar. Worked out from every section on each scroll (once per frame), so a
+// tall section stays current while it is being read.
+const topbar = document.querySelector(".docs-topbar");
+let currentLink = null;
+let pending = false;
 
-	if (!visible) return;
+function updateCurrent() {
+	pending = false;
 
-	const id = `#${visible.target.id}`;
-	for (const link of navLinks) {
-		if (link.getAttribute("href") === id) {
-			link.setAttribute("aria-current", "true");
-		} else {
-			link.removeAttribute("aria-current");
+	const line = (topbar?.getBoundingClientRect().bottom ?? 0) + 24;
+	const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+	let current = null;
+
+	for (const section of sections) {
+		if (!section.id || section.classList.contains("hidden-by-search")) {
+			continue;
+		}
+
+		if (!current || section.getBoundingClientRect().top <= line || atEnd) {
+			current = section;
+		}
+
+		if (!atEnd && section.getBoundingClientRect().top > line) {
+			break;
 		}
 	}
-}, {
-	rootMargin: "-90px 0px -70% 0px",
-	threshold: 0,
-});
 
-for (const section of sections) {
-	if (section.id) observer.observe(section);
+	const link = current
+		? navLinks.find((candidate) => candidate.getAttribute("href") === `#${current.id}`) ?? null
+		: null;
+
+	if (link === currentLink) {
+		return;
+	}
+
+	currentLink?.removeAttribute("aria-current");
+	link?.setAttribute("aria-current", "true");
+	currentLink = link;
+
+	// Keep the current link in sight inside the sidebar, without moving the page.
+	const nav = link?.closest("nav");
+
+	if (link && nav) {
+		const box = link.getBoundingClientRect();
+		const view = nav.getBoundingClientRect();
+
+		if (box.top < view.top || box.bottom > view.bottom) {
+			nav.scrollTop += box.top - view.top - view.height / 2 + box.height / 2;
+		}
+	}
 }
+
+function scheduleCurrent() {
+	if (pending) {
+		return;
+	}
+
+	pending = true;
+	requestAnimationFrame(updateCurrent);
+}
+
+window.addEventListener("scroll", scheduleCurrent, { passive: true });
+window.addEventListener("resize", scheduleCurrent);
+updateCurrent();
 
 // On small screens the sidebar is an overlay: close it after a jump.
 const sidebarToggle = document.querySelector("#docs-sidebar-toggle");
