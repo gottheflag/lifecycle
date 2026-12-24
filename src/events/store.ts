@@ -73,20 +73,20 @@ export class EventStore {
 		listener: Call,
 		options: ListenOptions = {},
 	): Cleanup {
-		let entry: ListenerEntry | undefined;
-
+		// The wrapper runs only after `entry` below is set,
+		// so it may name it.
 		const call: Call = (...args) => {
-			this.#remove(type, entry!);
+			this.#remove(type, entry);
 
 			listener(...args);
 		};
 
-		entry = this.#entry(type, call, options);
+		const entry = this.#entry(type, call, options);
 
 		this.#add(type, entry);
 
 		return () => {
-			this.#remove(type, entry!);
+			this.#remove(type, entry);
 		};
 	}
 
