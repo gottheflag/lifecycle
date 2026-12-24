@@ -3,9 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { throwCollectedErrors } from "../errors.js";
+import {
+	CleanupRegistry,
+	type CleanupEntry,
+} from "../cleanup/index.js";
+import { throwCollectedErrors } from "../errors/index.js";
 import { Eventful } from "../events/eventful.js";
-import type { LifecycleOptions } from "../options.js";
+import { watchSignal } from "../signal/index.js";
 import type {
 	Cleanup,
 	Destroyable,
@@ -13,26 +17,40 @@ import type {
 	RejectPromiseReturn,
 	SyncDestroyable,
 } from "../types.js";
+import type { LifecycleOptions } from "./options.js";
 
-type CleanupEntry = {
-	cleanup: Cleanup;
-	active: boolean;
-};
-
+/** What `defer()` returns on a destroyed lifecycle: the work already ran. */
 const doNothing: Cleanup = () => { };
 
 /**
  * Owns everything that exists for one synchronous lifetime: cleanup work,
- * destroyable resources, child lifecycles, and event listeners.
+ * destroyable resources, child lifecycles and event listeners. One call to
+ * {@link Lifecycle.destroy} ends all of it.
+ *
+ * @typeParam TEvents - The event map: event names to payload types, with
+ * `void` for events that carry none.
+ *
+ * @example
+ * ```ts
+ * const panel = new Lifecycle<{ save: string }>();
+ *
+ * panel.defer(() => clearInterval(timer));
+ * panel.on("save", (name) => console.log(name));
+ *
+ * panel.destroy();
+ * ```
  */
 export class Lifecycle<
 	TEvents extends object = NoEvents,
-> extends Eventful<TEvents> implements Destroyable {
-	readonly #cleanups = new Set<CleanupEntry>();
+> extends Eventful<TEvents> implements Destroyable, Disposable {
+	readonly #cleanups = new CleanupRegistry<Cleanup>();
 
 	#destroyed = false;
 	#detachParent: Cleanup | undefined;
 
+	/**
+	 * @param options - `signal` destroys the lifecycle when it aborts.
+	 */
 	constructor(options: LifecycleOptions = {}) {
 		super();
 
@@ -42,40 +60,30 @@ export class Lifecycle<
 			return;
 		}
 
-		// The lifetime is already over before we even started.
-		if (signal.aborted) {
+		const stopWatching = watchSignal(signal, () => {
 			this.destroy();
-			return;
-		}
-
-		const onAbort = (): void => {
-			this.destroy();
-		};
-
-		signal.addEventListener(
-			"abort",
-			onAbort,
-			{ once: true },
-		);
-
-		// If Lifecycle dies normally before the signal aborts,
-		// stop listening to the signal.
-		this.defer(() => {
-			signal.removeEventListener(
-				"abort",
-				onAbort,
-			);
 		});
+
+		// Ending first, stop listening so the signal does not keep this alive.
+		if (stopWatching) {
+			this.defer(stopWatching);
+		}
 	}
 
+	/**
+	 * Whether destruction has started. Once `true`, it stays `true`.
+	 */
 	get destroyed(): boolean {
 		return this.#destroyed;
 	}
 
 	/**
-	 * Registers cleanup work and returns an exactly-once function that can run
-	 * it early. Async cleanup functions are intentionally rejected; use
-	 * AsyncLifecycle for asynchronous teardown.
+	 * Registers cleanup work to run when the lifecycle is destroyed.
+	 *
+	 * Returns a function that runs the work early, exactly once; after that,
+	 * destroying does not run it again. On a destroyed lifecycle the work runs
+	 * at once. Async work is rejected at compile time, because nothing would
+	 * wait for it: use {@link AsyncLifecycle} instead.
 	 */
 	defer<TCleanup extends Cleanup>(
 		cleanup: TCleanup & RejectPromiseReturn<TCleanup>,
@@ -86,15 +94,17 @@ export class Lifecycle<
 			return doNothing;
 		}
 
-		const entry = this.#register(cleanup);
+		const entry = this.#cleanups.add(cleanup);
 
 		return () => {
-			this.#run(entry);
+			this.#cleanups.take(entry)?.();
 		};
 	}
 
 	/**
-	 * Owns a synchronous resource and returns it unchanged.
+	 * Destroys `resource` with the lifecycle, and returns it unchanged. Its
+	 * `destroy()` must be synchronous. On a destroyed lifecycle the resource
+	 * is destroyed at once.
 	 */
 	own<TResource extends Destroyable>(
 		resource: SyncDestroyable<TResource>,
@@ -107,8 +117,10 @@ export class Lifecycle<
 	}
 
 	/**
-	 * Creates an independently typed child lifecycle owned by this lifecycle.
-	 * Event types never inherit or bubble implicitly.
+	 * Creates a lifecycle that this one destroys, with its own event map:
+	 * events never pass between parent and child. Destroying the child first
+	 * detaches it from the parent. On a destroyed lifecycle the child is
+	 * returned already destroyed.
 	 */
 	child<
 		TChildEvents extends object = NoEvents,
@@ -121,22 +133,27 @@ export class Lifecycle<
 			return child;
 		}
 
-		const entry = this.#register(() => {
+		const entry: CleanupEntry<Cleanup> = this.#cleanups.add(() => {
 			child.destroy();
 		});
 
 		child.#detachParent = () => {
-			this.#detach(entry);
+			this.#cleanups.detach(entry);
 		};
 
 		return child;
 	}
 
 	/**
-	 * Ends this lifetime exactly once.
+	 * Ends the lifetime. Only the first call does anything.
 	 *
-	 * Event delivery stops immediately. Remaining cleanups then run in reverse
-	 * registration order. Every cleanup is attempted even when another fails.
+	 * 1. `destroyed` becomes `true`, so events stop being delivered.
+	 * 2. The lifecycle detaches from its parent and removes every listener.
+	 * 3. Cleanup work, owned resources and children end, last registered first.
+	 *
+	 * Every cleanup is attempted even when one throws.
+	 *
+	 * @throws AggregateError - With every error the cleanups threw.
 	 */
 	destroy(): void {
 		if (this.#destroyed) {
@@ -150,59 +167,30 @@ export class Lifecycle<
 
 		this.clearListeners();
 
-		const cleanups = [
-			...this.#cleanups,
-		].reverse();
+		// Made by the first error only: most teardowns have none.
+		let errors: unknown[] | undefined;
 
-		this.#cleanups.clear();
-
-		const errors: unknown[] = [];
-
-		for (const cleanup of cleanups) {
+		for (const entry of this.#cleanups.drain()) {
 			try {
-				this.#run(cleanup);
+				this.#cleanups.take(entry)?.();
 			} catch (error) {
-				errors.push(error);
+				(errors ??= []).push(error);
 			}
 		}
 
-		throwCollectedErrors(
-			errors,
-			"Errors occurred while destroying a lifecycle.",
-		);
+		if (errors) {
+			throwCollectedErrors(
+				errors,
+				"Errors occurred while destroying a lifecycle.",
+			);
+		}
 	}
 
+	/**
+	 * Destroys the lifecycle: what a `using` declaration calls at the end of
+	 * its block.
+	 */
 	[ Symbol.dispose ](): void {
 		this.destroy();
-	}
-
-	#register(cleanup: Cleanup): CleanupEntry {
-		const entry: CleanupEntry = {
-			cleanup,
-			active: true,
-		};
-
-		this.#cleanups.add(entry);
-
-		return entry;
-	}
-
-	#run(entry: CleanupEntry): void {
-		if (!entry.active) {
-			return;
-		}
-
-		entry.active = false;
-		this.#cleanups.delete(entry);
-		entry.cleanup();
-	}
-
-	#detach(entry: CleanupEntry): void {
-		if (!entry.active) {
-			return;
-		}
-
-		entry.active = false;
-		this.#cleanups.delete(entry);
 	}
 }

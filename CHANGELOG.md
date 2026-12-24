@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.3.0
+
+### Features
+
+- **Listening to patterns.** `on()` and `once()` take a pattern as well as
+  an event name. `"*"` hears every event, and a name ending in `:*` hears
+  every event whose name starts with the part before the `*`: `"before:*"`
+  hears `before:session:format` and `before:editor:focus`. Listeners of an
+  event and of the patterns that match it run together by priority, then in
+  order of registration, and any of them can cancel the event. A pattern's
+  listener always receives a payload (`undefined` for `void` events).
+- **`event.type`.** The emission names the event being delivered.
+- New types: `EventPattern`, `EventsMatching` and `PatternListener`;
+  `Emission` takes the event's name as a type parameter.
+
+### Changes
+
+- A name ending in `:*` is now a pattern, so no event can be named that way.
+- The patterns worked out for each event name are kept for up to 1024 names,
+  so names made on the fly cannot grow memory without end.
+
+### Performance
+
+Same behaviour, less work. Measured against 0.2.0 on the same machine:
+
+- Creating and destroying a lifecycle: about 4× faster (109 → 27 ns); with
+  5 cleanups, about 3× (300 → 100 ns); a child, about 3× (174 → 54 ns).
+- Emitting: 1 listener about 2.5× faster (20 → 8 ns), 10 listeners about
+  1.5× (46 → 31 ns). An emit to an event with a matching pattern merges two
+  lists with two cursors.
+- Memory: an empty lifecycle keeps 121 bytes instead of 457, one with a
+  listener 370 instead of 738, a child 347 instead of 692.
+- How: event storage is created by the first listener, the `Map` of event
+  names by the second name, and the array of listener errors by the first
+  error. Cleanups live in a plain array instead of a `Set`, and new arrays
+  start sized for one entry.
+
+### Project
+
+- Sources split by responsibility: `cleanup/` (the registry both lifecycles
+  share), `signal/`, `errors/`, and `events/` divided into lists,
+  patterns, merging, priority and emission. Behaviour is unchanged.
+- Every folder has a README: its pieces and why each exists, diagrams of
+  how they work, limits, and references to the standards they follow.
+- JSDoc on every exported class, function and member.
+- `pnpm bench` (`scripts/benchmark.mjs`) times the built package against
+  Node.js `EventEmitter` and `EventTarget`, each case in a fresh process. The
+  README shows its results.
+
 ## 0.2.0
 
 ### Features

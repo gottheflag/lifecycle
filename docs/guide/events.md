@@ -87,6 +87,46 @@ lifecycle.on("ready", (event) => {
 - `emit()` returns `true` when no listener canceled, including when nobody
   listens, and `false` on a destroyed lifecycle, which calls nobody.
 
+## Patterns
+
+`on()` and `once()` also take a pattern, to hear several events with one
+listener:
+
+```ts
+type Events = {
+	"before:session:format": Session;
+	"before:editor:focus": void;
+	"after:session:format": Session;
+};
+
+lifecycle.on("before:*", (payload, event) => {
+	if (readOnly) {
+		event.cancel();
+	}
+});
+
+lifecycle.on("*", (payload, event) => {
+	log(event.type, payload);
+});
+```
+
+- `"*"` hears every event.
+- A name ending in `:*` hears every event whose name starts with the part
+  before the `*`. `"before:*"` hears both `before:` events above;
+  `"before:session:*"` only the first.
+- A pattern's listener always receives a payload, `undefined` for `void`
+  events, and tells the events apart by `event.type`.
+- Listeners of an event and of the patterns that match it run together:
+  by priority, then in the order they were added. Any of them can cancel.
+- `clear("before:*")` removes the pattern's listeners only, not those of
+  the events it matches.
+- Patterns are typed: only patterns that match some event of the map
+  compile, and the payload and `event.type` are those of the matching
+  events.
+
+A name ending in `:*` is always a pattern, so no event can be named that
+way. While no pattern has a listener, emitting costs nothing extra.
+
 ## Errors
 
 A listener that throws does not stop the others. After the delivery,

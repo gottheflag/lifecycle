@@ -11,6 +11,8 @@
  * A `Lifecycle` owns everything that exists for one lifetime (cleanup
  * work, resources, child lifecycles and typed events) and ends all of it
  * with one `destroy()`. `AsyncLifecycle` is the same with awaited teardown.
+ * Listeners run by priority, can cancel an event, and can listen to
+ * patterns such as `"before:*"`. See `src/README.md` for the source map.
  *
  * @example
  * import { Lifecycle } from "@gottheflag/lifecycle";
@@ -37,12 +39,13 @@ export type {
 	Emission,
 	EventArguments,
 	EventListener,
+	EventPattern,
+	EventsMatching,
 	ListenOptions,
+	PatternListener,
 } from "./events/index.js";
-export type {
-	LifecycleOptions,
-	LifecycleSignal,
-} from "./options.js";
+export type { LifecycleOptions } from "./lifecycle/index.js";
+export type { LifecycleSignal } from "./signal/index.js";
 export type {
 	AsyncCleanup,
 	AsyncDestroyable,

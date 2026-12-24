@@ -4,7 +4,10 @@
  */
 
 /**
- * The part of an `AbortSignal` a lifecycle needs. Any `AbortSignal` fits.
+ * The part of an `AbortSignal` a lifecycle needs: whether it already
+ * aborted, and adding and removing an `"abort"` listener. Any
+ * `AbortSignal` fits, from a browser, Node.js or another runtime, and so
+ * does any object with these members.
  */
 export interface LifecycleSignal {
 	readonly aborted: boolean;
@@ -21,15 +24,4 @@ export interface LifecycleSignal {
 		type: "abort",
 		listener: () => void,
 	): void;
-}
-
-/**
- * Options of `new Lifecycle()`.
- */
-export interface LifecycleOptions {
-	/**
-	 * Destroys the lifecycle when the signal aborts. A signal that has
-	 * already aborted destroys it at once.
-	 */
-	signal?: LifecycleSignal;
 }

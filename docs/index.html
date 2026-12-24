@@ -4,8 +4,8 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="color-scheme" content="light dark">
-	<title>@gottheflag/lifecycle 0.2.0 — API Reference</title>
-	<meta name="description" content="API reference for @gottheflag/lifecycle 0.2.0.">
+	<title>@gottheflag/lifecycle 0.3.0 — API Reference</title>
+	<meta name="description" content="API reference for @gottheflag/lifecycle 0.3.0.">
 	<!-- @gottheflag/ui components, copied into ./ui by `pnpm docs:ui`; styles.css only lays out the page. -->
 	<link rel="stylesheet" href="./ui/index.css">
 	<link rel="stylesheet" href="./ui/sidebar.css">
@@ -35,7 +35,7 @@
 				<span class="docs-mark" aria-hidden="true">L</span>
 				<span class="ui-sidebar__label docs-brand">
 					<strong>@gottheflag/lifecycle</strong>
-					<small>API Reference · 0.2.0</small>
+					<small>API Reference · 0.3.0</small>
 				</span>
 				<label class="ui-btn ui-ghost ui-sm docs-close" for="docs-sidebar-toggle" aria-label="Close navigation">×</label>
 			</header>
@@ -46,7 +46,7 @@
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#overview" aria-label="Overview"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ov</span><span class="ui-sidebar__label">Overview</span></a>
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#installation" aria-label="Installation"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">In</span><span class="ui-sidebar__label">Installation</span></a>
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#requirements" aria-label="Requirements"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Re</span><span class="ui-sidebar__label">Requirements</span></a>
-						<a class="ui-btn ui-ghost ui-sidebar__item" href="#whats-new" aria-label="What's new in 0.2.0"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Wh</span><span class="ui-sidebar__label">What&#x27;s new in 0.2.0</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#whats-new" aria-label="What's new in 0.3.0"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Wh</span><span class="ui-sidebar__label">What&#x27;s new in 0.3.0</span></a>
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#exports" aria-label="Exports"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ex</span><span class="ui-sidebar__label">Exports</span></a>
 					</div>
 					<div class="ui-sidebar__group">
@@ -79,6 +79,7 @@
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-clear" aria-label="clear()"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Cl</span><span class="ui-sidebar__label">clear()</span></a>
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-priority" aria-label="Priority"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Pr</span><span class="ui-sidebar__label">Priority</span></a>
 						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-cancel" aria-label="Canceling"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Ca</span><span class="ui-sidebar__label">Canceling</span></a>
+						<a class="ui-btn ui-ghost ui-sidebar__item" href="#events-patterns" aria-label="Patterns"><span class="ui-sidebar__icon docs-glyph" aria-hidden="true">Pa</span><span class="ui-sidebar__label">Patterns</span></a>
 					</div>
 					<div class="ui-sidebar__group">
 						<span class="ui-sidebar__group-label">Contracts</span>
@@ -114,13 +115,13 @@
 			</header>
 
 			<main id="content" class="docs-content">
-			<section id="overview" class="doc-section docs-hero" data-search="overview lifecycle resource events cleanup ownership version 0.2.0">
+			<section id="overview" class="doc-section docs-hero" data-search="overview lifecycle resource events cleanup ownership version 0.3.0">
 				<p class="docs-eyebrow">Reference</p>
 				<h1>Lifecycle</h1>
 				<p class="docs-lead">Typed lifetime, event, and resource management for JavaScript and TypeScript. One <code>destroy()</code> ends every cleanup, resource, child and listener of a lifetime; listeners run by priority and can cancel an event.</p>
 				<dl class="ui-stats">
 					<div class="ui-stat"><dt>Package</dt><dd>@gottheflag/<wbr>lifecycle</dd></div>
-					<div class="ui-stat"><dt>Version</dt><dd>0.2.0</dd></div>
+					<div class="ui-stat"><dt>Version</dt><dd>0.3.0</dd></div>
 					<div class="ui-stat"><dt>Modules</dt><dd>ESM + CJS</dd></div>
 					<div class="ui-stat"><dt>License</dt><dd>Apache-2.0</dd></div>
 				</dl>
@@ -153,22 +154,23 @@
 					</table>
 				</div>
 			</section>
-			<section id="whats-new" class="doc-section docs-block" data-search="what's new 0.2.0 changelog priority cancel emission emit boolean">
+			<section id="whats-new" class="doc-section docs-block" data-search="what's new 0.3.0 changelog pattern wildcard before after * event type performance memory faster">
 				<p class="docs-eyebrow">Release</p>
-				<h2>What's new in 0.2.0</h2>
+				<h2>What's new in 0.3.0</h2>
 				<div class="ui-table-wrap">
 					<table class="ui-strip">
 						<thead><tr><th>Name</th><th>Description</th></tr></thead>
 						<tbody>
-						<tr><td><code>priority</code></td><td><code>on()</code> and <code>once()</code> take <code>{ priority }</code>: higher first, equal priorities in order of registration. See <a href="#events-priority">Priority</a>.</td></tr>
-						<tr><td><code>cancel()</code></td><td>Listeners receive an <code>Emission</code> after the payload; <code>event.cancel()</code> stops the delivery. See <a href="#events-cancel">Canceling</a>.</td></tr>
-						<tr><td><code>emit(): boolean</code></td><td>Returns <code>false</code> when a listener canceled the event or the lifecycle is destroyed. A subclass that overrides <code>emit()</code> must now return a <code>boolean</code>.</td></tr>
-						<tr><td><code>performance</code></td><td>Adding and removing listeners is constant time however many an event has, and emitting no longer copies the listener list.</td></tr>
+						<tr><td><code>"before:*"</code></td><td><code>on()</code> and <code>once()</code> take a pattern: <code>"*"</code> hears every event, <code>"before:*"</code> every event whose name starts with <code>before:</code>. See <a href="#events-patterns">Patterns</a>.</td></tr>
+						<tr><td><code>event.type</code></td><td>The emission names the event being delivered, so one listener can tell several events apart.</td></tr>
+						<tr><td><code>EventPattern</code></td><td>New types: <code>EventPattern</code>, <code>EventsMatching</code> and <code>PatternListener</code>.</td></tr>
+						<tr><td>Performance</td><td>Same behaviour, less work: creating and destroying a lifecycle is about 4× faster than in 0.2.0, an emit to one listener about 2.5×, and an empty lifecycle keeps 121 bytes instead of 457. Nothing is allocated before it is needed.</td></tr>
+						<tr><td><code>0.2.0</code></td><td>Listener priority, canceling events and <code>emit(): boolean</code>. See <a href="#events-priority">Priority</a> and <a href="#events-cancel">Canceling</a>.</td></tr>
 						</tbody>
 					</table>
 				</div>
 			</section>
-			<section id="exports" class="doc-section docs-block" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions">
+			<section id="exports" class="doc-section docs-block" data-search="exports Lifecycle AsyncLifecycle LifecycleOptions LifecycleSignal NoEvents Cleanup AsyncCleanup Destroyable AsyncDestroyable EventArguments EventListener Emission ListenOptions EventPattern EventsMatching PatternListener">
 				<p class="docs-eyebrow">Package surface</p>
 				<h2>Exports</h2>
 				<div class="ui-table-wrap">
@@ -188,6 +190,9 @@
 						<tr><td><code>EventListener</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Typed synchronous event listener.</td></tr>
 						<tr><td><code>Emission</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>One delivery of an event; a listener calls <code>cancel()</code> on it.</td></tr>
 						<tr><td><code>ListenOptions</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>Options of <code>on()</code> and <code>once()</code>: the listener's priority.</td></tr>
+						<tr><td><code>EventPattern</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>The patterns an event map allows: <code>"*"</code> and each name's prefixes ending in <code>:*</code>.</td></tr>
+						<tr><td><code>EventsMatching</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>The event names a pattern matches.</td></tr>
+						<tr><td><code>PatternListener</code></td><td><span class="ui-badge ui-subtle ">Type</span></td><td>The listener of a pattern: a payload, possibly <code>undefined</code>, then the emission.</td></tr>
 						</tbody>
 					</table>
 				</div>
@@ -279,12 +284,14 @@
 			</section>
 			<article id="events-on" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events on listener subscribe cleanup off">
 				<header><h3>on()</h3><span class="ui-badge ui-subtle">event</span></header>
-				<pre class="docs-code"><code>on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</code></pre>
+				<pre class="docs-code"><code>on&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup
+on&lt;TPattern extends EventPattern&lt;TEvents&gt;&gt;(pattern: TPattern, listener: PatternListener&lt;TEvents, TPattern&gt;, options?: ListenOptions): Cleanup</code></pre>
 				<p>Registers a synchronous listener for an event key. The listener receives the payload (when the event has one) and then the <code>Emission</code>. <code>options.priority</code> orders it among the other listeners. Returns an exactly-once unsubscribe function.</p>
 			</article>
 			<article id="events-once" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events once listener one time">
 				<header><h3>once()</h3><span class="ui-badge ui-subtle">event</span></header>
-				<pre class="docs-code"><code>once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup</code></pre>
+				<pre class="docs-code"><code>once&lt;TKey extends keyof TEvents&gt;(type: TKey, listener: EventListener&lt;TEvents[TKey]&gt;, options?: ListenOptions): Cleanup
+once&lt;TPattern extends EventPattern&lt;TEvents&gt;&gt;(pattern: TPattern, listener: PatternListener&lt;TEvents, TPattern&gt;, options?: ListenOptions): Cleanup</code></pre>
 				<p>Registers a synchronous listener that unsubscribes before its first invocation. Returns an unsubscribe function for cancellation before emission.</p>
 			</article>
 			<article id="events-emit" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events emit payload void EventArguments errors">
@@ -309,10 +316,16 @@ clear&lt;TKey extends keyof TEvents&gt;(type: TKey): void</code></pre>
 if (lifecycle.emit("save", name)) { /* nobody canceled */ }</code></pre>
 				<p>A listener calls <code>event.cancel()</code> to stop the delivery: listeners after it are not called and know nothing of the event, and <code>emit()</code> returns <code>false</code>, so the emitter can skip the work the event announced. Listeners of <code>void</code> events receive the emission as their only argument. <code>event.canceled</code> tells whether the delivery was canceled; calling <code>cancel()</code> after the delivery ended does nothing. Errors thrown by listeners before a cancel are still thrown together as an <code>AggregateError</code>.</p>
 			</article>
+			<article id="events-patterns" class="ui-card ui-rich ui-vertical doc-section docs-entry" data-search="events pattern wildcard * before:* after:* event.type matching">
+				<header><h3>Patterns</h3><span class="ui-badge ui-subtle">event</span></header>
+				<pre class="docs-code"><code>lifecycle.on("before:*", (payload, event) =&gt; { if (readOnly) event.cancel(); })
+lifecycle.on("*", (payload, event) =&gt; log(event.type, payload))</code></pre>
+				<p><code>on()</code> and <code>once()</code> also take a pattern. <code>"*"</code> hears every event, and a name ending in <code>:*</code> hears every event whose name starts with the part before the <code>*</code>: <code>"before:*"</code> hears <code>before:session:format</code> and <code>before:editor:focus</code>, and <code>"before:session:*"</code> only the first. A pattern's listener always receives a payload, <code>undefined</code> for <code>void</code> events, and tells the events apart by <code>event.type</code>. Listeners of an event and of the patterns that match it run together by priority, then in order of registration, and any of them can cancel. <code>clear("before:*")</code> removes the pattern's listeners only. Names ending in <code>:*</code> are patterns, so an event cannot be named that way. While no pattern has a listener, emitting costs what it did before.</p>
+			</article>
 			<section id="delivery" class="doc-section docs-block" data-search="delivery order priority during emission added removed once listener">
 				<p class="docs-eyebrow">Contract</p>
 				<h2>Event delivery</h2>
-				<p>An emission calls the listeners registered when it started, highest priority first and equal priorities in order of registration. A listener added during an emission waits for the next one; a listener removed during an emission is not called if its turn has not come. A <code>once</code> listener is removed before it runs, so emitting the same event from inside it does not call it again. A canceled emission calls nobody after the listener that canceled it.</p>
+				<p>An emission calls the listeners registered when it started, highest priority first and equal priorities in order of registration. A listener added during an emission waits for the next one; a listener removed during an emission is not called if its turn has not come. A <code>once</code> listener is removed before it runs, so emitting the same event from inside it does not call it again. Listeners of the patterns that match the event are part of the same emission and follow the same rules. A canceled emission calls nobody after the listener that canceled it.</p>
 			</section>
 			<section id="signals" class="doc-section docs-block" data-search="signal LifecycleSignal AbortSignal LifecycleOptions abort destroy constructor">
 				<p class="docs-eyebrow">Contract</p>
@@ -359,8 +372,11 @@ if (lifecycle.emit("save", name)) { /* nobody canceled */ }</code></pre>
 						<tr><td><code>NoEvents</code></td><td>Record&lt;never, never&gt;</td></tr>
 						<tr><td><code>EventArguments&lt;TPayload&gt;</code></td><td>void payload → []; otherwise [payload]</td></tr>
 						<tr><td><code>EventListener&lt;TPayload&gt;</code></td><td>(...[payload], event: Emission) =&gt; void</td></tr>
-						<tr><td><code>Emission</code></td><td>{ readonly canceled: boolean; cancel(): void }</td></tr>
+						<tr><td><code>Emission&lt;TType&gt;</code></td><td>{ readonly type: TType; readonly canceled: boolean; cancel(): void }</td></tr>
 						<tr><td><code>ListenOptions</code></td><td>{ priority?: number }</td></tr>
+						<tr><td><code>EventPattern&lt;TEvents&gt;</code></td><td>"*" | "before:*" | "before:session:*" | …</td></tr>
+						<tr><td><code>EventsMatching&lt;TEvents, TPattern&gt;</code></td><td>the names of TEvents that TPattern matches</td></tr>
+						<tr><td><code>PatternListener&lt;TEvents, TPattern&gt;</code></td><td>(payload: … | undefined, event: Emission) =&gt; void</td></tr>
 						</tbody>
 					</table>
 				</div>
@@ -374,7 +390,7 @@ if (lifecycle.emit("save", name)) { /* nobody canceled */ }</code></pre>
 
 			<footer class="docs-footer">
 				<hr>
-				<span>@gottheflag/lifecycle · v0.2.0 · Static API reference, no server required</span>
+				<span>@gottheflag/lifecycle · v0.3.0 · Static API reference, no server required</span>
 			</footer>
 		</div>
 	</div>
