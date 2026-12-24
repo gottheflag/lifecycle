@@ -348,3 +348,26 @@ describe("listening to a pattern", () => {
 		}
 	});
 });
+
+describe("the pattern cache", () => {
+	it("keeps delivering when far more names are emitted than it keeps", () => {
+		const lifecycle = new Lifecycle<Record<string, number>>();
+		let total = 0;
+
+		lifecycle.on("*", (payload) => {
+			total += payload;
+		});
+
+		lifecycle.on("file:*", (payload) => {
+			total += payload;
+		});
+
+		for (let index = 0; index < 5000; index++) {
+			lifecycle.emit(`file:${index}`, 1);
+		}
+
+		lifecycle.emit("file:0", 1);
+
+		expect(total).toBe(10002);
+	});
+});

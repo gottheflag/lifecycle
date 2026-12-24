@@ -15,4 +15,10 @@
 export interface CleanupEntry<TCleanup> {
 	readonly cleanup: TCleanup;
 	active: boolean;
+	/**
+	 * Whether the entry is still in the registry's array: `false` once
+	 * `drain()` handed it to teardown, so taking it then does not count it as
+	 * a removal from the array.
+	 */
+	listed: boolean;
 }

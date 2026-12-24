@@ -507,3 +507,63 @@ describe("AbortSignal", () => {
 		expect(lifecycle.destroyed).toBe(true);
 	});
 });
+describe("many cleanups run early", () => {
+	it("runs each once, and the rest in reverse at teardown", () => {
+		const lifecycle = new Lifecycle();
+		const runs: number[] = [];
+		const early: (() => void)[] = [];
+
+		for (let index = 0; index < 1000; index++) {
+			early.push(lifecycle.defer(() => {
+				runs.push(index);
+			}));
+		}
+
+		// A fixed shuffle of the indices that are not multiples of 3.
+		const picked = early
+			.map((run, index) => ({ run, index, key: (index * 7919) % 1009 }))
+			.filter(({ index }) => index % 3 !== 0)
+			.sort((a, b) => a.key - b.key);
+
+		for (const { run } of picked) {
+			run();
+			run();
+		}
+
+		lifecycle.destroy();
+
+		for (const run of early) {
+			run();
+		}
+
+		const expectedLate = Array.from({ length: 1000 }, (_, index) => index)
+			.filter((index) => index % 3 === 0)
+			.reverse();
+
+		expect(runs).toEqual([
+			...picked.map(({ index }) => index),
+			...expectedLate,
+		]);
+	});
+
+	it("skips a cleanup that another one ran early during teardown", () => {
+		const lifecycle = new Lifecycle();
+		const runs: string[] = [];
+
+		const first = lifecycle.defer(() => {
+			runs.push("first");
+		});
+
+		lifecycle.defer(() => {
+			runs.push("second");
+			first();
+		});
+
+		lifecycle.destroy();
+
+		expect(runs).toEqual([
+			"second",
+			"first",
+		]);
+	});
+});

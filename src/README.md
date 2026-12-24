@@ -52,7 +52,7 @@ about lifecycles, so each piece can be read and tested alone.
 | `Symbol.dispose`, `Symbol.asyncDispose` | ECMAScript Explicit Resource Management | `using` and `await using` |
 | `AggregateError` | ECMAScript 2021 | every failure of a teardown or delivery in one error |
 | `AbortSignal` (shape only) | WHATWG DOM Standard | `new Lifecycle({ signal })` |
-| `Set`, `Map` iteration order | ECMAScript 2015 | registration order of cleanups and listeners |
+| `Map` iteration order | ECMAScript 2015 | registration order of event names, when `clear()` removes them all |
 
 Node.js 18.18.0 (2023-09-18) is the first 18.x release that defines
 `Symbol.dispose` and `Symbol.asyncDispose`, which the classes use as method

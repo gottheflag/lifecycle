@@ -67,13 +67,16 @@ that matters most, emitting often:
 - Removal only marks the entry. The array is compacted once removed entries
   are the majority. Removing, and adding at the end of a priority's group,
   stay constant time on average however many listeners an event has.
+- Nothing is allocated before it is needed: the store comes with the first
+  listener, the `Map` of names with the second name, and the array of
+  errors with the first error.
 
 Patterns (`"*"`, `"before:*"`) are kept in the same map under their own
 text. While no pattern has a listener, emitting looks up the event's own
 list only. Otherwise it also looks up the patterns that match the name,
-worked out once per name, and walks a copy merged by priority and order of
-registration: each list is already in that order, so they are merged, not
-sorted.
+worked out once per name (for up to 1024 names), and walks a copy merged
+by priority and order of registration: each list is already in that order,
+so they are merged, not sorted.
 
 Each emission creates one `Emission`. After a listener returns, the store
 stops if the emission was canceled; when the delivery ends, the emission
@@ -81,8 +84,8 @@ is closed, so a late `cancel()` does nothing.
 
 ## Teardown
 
-Cleanups are kept in a `CleanupRegistry` in insertion order and run in
-reverse. Each entry runs at most once: running it early through the
+Cleanups are kept in a `CleanupRegistry`, a plain array in insertion order,
+and run in reverse. Each entry runs at most once: running it early through the
 function `defer()` returns takes it out, and a child that ends on its own
 detaches its entry from the parent. Errors never stop the loop; they are
 thrown together at the end. See [`src/cleanup/`](https://github.com/gottheflag/lifecycle/blob/main/src/cleanup/README.md)

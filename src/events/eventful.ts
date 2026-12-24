@@ -40,7 +40,8 @@ type ListenerOf<TEvents extends object, TType> =
  * Delivery stops the moment the lifecycle is destroyed.
  */
 export abstract class Eventful<TEvents extends object> {
-	readonly #events = new EventStore();
+	/** Created by the first listener, so a lifecycle without any costs nothing here. */
+	#events: EventStore | undefined;
 
 	/**
 	 * Whether the lifecycle is destroyed: from then on, events are not
@@ -74,6 +75,8 @@ export abstract class Eventful<TEvents extends object> {
 	): Cleanup {
 		this.#assertActive();
 
+		this.#events ??= new EventStore();
+
 		return this.#events.on(type, listener as unknown as Call, options);
 	}
 
@@ -90,6 +93,8 @@ export abstract class Eventful<TEvents extends object> {
 		options?: ListenOptions,
 	): Cleanup {
 		this.#assertActive();
+
+		this.#events ??= new EventStore();
 
 		return this.#events.once(type, listener as unknown as Call, options);
 	}
@@ -118,9 +123,15 @@ export abstract class Eventful<TEvents extends object> {
 			return false;
 		}
 
+		const events = this.#events;
+
+		if (!events) {
+			return true;
+		}
+
 		const values = args as readonly unknown[];
 
-		return this.#events.emit(
+		return events.emit(
 			type,
 			values[ 0 ],
 			values.length > 0,
@@ -135,14 +146,17 @@ export abstract class Eventful<TEvents extends object> {
 	clear(): void;
 	clear<TType extends EventOrPattern<TEvents>>(type: TType): void;
 	clear(type?: PropertyKey): void {
-		this.#events.clear(type);
+		this.#events?.clear(type);
 	}
 
 	/**
 	 * Removes every listener: the first step of a lifecycle's teardown.
 	 */
 	protected clearListeners(): void {
-		this.#events.clear();
+		// Clearing marks every listener removed, which also stops a delivery
+		// that is running right now.
+		this.#events?.clear();
+		this.#events = undefined;
 	}
 
 	#assertActive(): void {

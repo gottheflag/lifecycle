@@ -167,20 +167,23 @@ export class Lifecycle<
 
 		this.clearListeners();
 
-		const errors: unknown[] = [];
+		// Made by the first error only: most teardowns have none.
+		let errors: unknown[] | undefined;
 
 		for (const entry of this.#cleanups.drain()) {
 			try {
 				this.#cleanups.take(entry)?.();
 			} catch (error) {
-				errors.push(error);
+				(errors ??= []).push(error);
 			}
 		}
 
-		throwCollectedErrors(
-			errors,
-			"Errors occurred while destroying a lifecycle.",
-		);
+		if (errors) {
+			throwCollectedErrors(
+				errors,
+				"Errors occurred while destroying a lifecycle.",
+			);
+		}
 	}
 
 	/**

@@ -12,46 +12,66 @@ import type {
  * The active entries of several lists in one new array: highest priority
  * first, and equal priorities in order of registration across all of them.
  *
- * Each list is already in that order, so this merges them, taking the best
- * head each step, instead of sorting. The result is a copy, so the lists may
- * change while it is walked.
+ * Each list is already in that order, so this merges them two at a time,
+ * instead of sorting. The result is a copy, so the lists may change while it
+ * is walked.
  *
  * @internal
  */
 export function mergeLists(lists: readonly ListenerList[]): ListenerEntry[] {
-	const heads = new Array<number>(lists.length).fill(0);
+	let merged = mergeTwo(lists[ 0 ]!.entries, lists[ 1 ]!.entries);
+
+	for (let index = 2; index < lists.length; index++) {
+		merged = mergeTwo(merged, lists[ index ]!.entries);
+	}
+
+	return merged;
+}
+
+/**
+ * Merges two lists in order with two cursors, leaving out inactive entries.
+ * Usually one event and one pattern, or two patterns.
+ */
+function mergeTwo(
+	a: readonly ListenerEntry[],
+	b: readonly ListenerEntry[],
+): ListenerEntry[] {
 	const entries: ListenerEntry[] = [];
 
-	for (;;) {
-		let best = -1;
-		let pick: ListenerEntry | undefined;
+	let i = 0;
+	let j = 0;
 
-		for (let index = 0; index < lists.length; index++) {
-			const list = lists[ index ]!.entries;
+	while (i < a.length && j < b.length) {
+		const left = a[ i ]!;
+		const right = b[ j ]!;
 
-			let head = heads[ index ]!;
-
-			while (head < list.length && !list[ head ]!.active) {
-				head++;
-			}
-
-			heads[ index ] = head;
-
-			const entry = list[ head ];
-
-			if (entry && (!pick || comesBefore(entry, pick))) {
-				pick = entry;
-				best = index;
-			}
+		if (!left.active) {
+			i++;
+		} else if (!right.active) {
+			j++;
+		} else if (comesBefore(right, left)) {
+			entries.push(right);
+			j++;
+		} else {
+			entries.push(left);
+			i++;
 		}
-
-		if (!pick) {
-			return entries;
-		}
-
-		entries.push(pick);
-		heads[ best ]!++;
 	}
+
+	// One side is used up: the rest of the other keeps its order.
+	for (; i < a.length; i++) {
+		if (a[ i ]!.active) {
+			entries.push(a[ i ]!);
+		}
+	}
+
+	for (; j < b.length; j++) {
+		if (b[ j ]!.active) {
+			entries.push(b[ j ]!);
+		}
+	}
+
+	return entries;
 }
 
 /**

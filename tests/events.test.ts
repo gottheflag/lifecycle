@@ -395,3 +395,78 @@ describe("Lifecycle events", () => {
 		]);
 	});
 });
+
+describe("destroying during a delivery", () => {
+	it("stops the listeners that have not run yet", () => {
+		const lifecycle = new Lifecycle<Events>();
+		const calls: string[] = [];
+
+		lifecycle.on("ready", () => {
+			calls.push("first");
+			lifecycle.destroy();
+		});
+
+		lifecycle.on("ready", () => {
+			calls.push("second");
+		});
+
+		lifecycle.emit("ready");
+
+		expect(calls).toEqual([ "first" ]);
+		expect(lifecycle.emit("ready")).toBe(false);
+	});
+
+	it("lets an unsubscribe from before the destroy run safely", () => {
+		const lifecycle = new Lifecycle<Events>();
+		const off = lifecycle.on("ready", () => { });
+
+		lifecycle.destroy();
+
+		expect(() => {
+			off();
+		}).not.toThrow();
+	});
+});
+
+describe("many event names on one lifecycle", () => {
+	it("keeps each name's listeners apart as names come and go", () => {
+		const lifecycle = new Lifecycle<Record<string, number>>();
+		const heard: string[] = [];
+		const listen = (name: string) => lifecycle.on(name, (value) => {
+			heard.push(`${name}${value}`);
+		});
+
+		const offA = listen("a");
+
+		listen("b");
+		listen("c");
+		offA();
+		listen("d");
+		listen("a");
+
+		for (const name of [ "a", "b", "c", "d" ]) {
+			lifecycle.emit(name, 1);
+		}
+
+		lifecycle.clear("b");
+		lifecycle.emit("b", 2);
+		lifecycle.emit("d", 2);
+		lifecycle.clear();
+
+		for (const name of [ "a", "b", "c", "d" ]) {
+			lifecycle.emit(name, 3);
+		}
+
+		listen("c");
+		lifecycle.emit("c", 4);
+
+		expect(heard).toEqual([
+			"a1",
+			"b1",
+			"c1",
+			"d1",
+			"d2",
+			"c4",
+		]);
+	});
+});

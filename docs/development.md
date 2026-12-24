@@ -5,6 +5,7 @@ pnpm install
 pnpm check            # typecheck, lint, tests, then pack and install the package
 pnpm test             # Vitest suite
 pnpm playground       # interactive leak and teardown checks in the browser
+pnpm bench            # build, then time the package against EventEmitter and EventTarget
 pnpm docs:ui          # copy the @gottheflag/ui styles the API reference links into docs/ui
 ```
 

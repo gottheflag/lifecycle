@@ -154,7 +154,7 @@
 					</table>
 				</div>
 			</section>
-			<section id="whats-new" class="doc-section docs-block" data-search="what's new 0.3.0 changelog pattern wildcard before after * event type">
+			<section id="whats-new" class="doc-section docs-block" data-search="what's new 0.3.0 changelog pattern wildcard before after * event type performance memory faster">
 				<p class="docs-eyebrow">Release</p>
 				<h2>What's new in 0.3.0</h2>
 				<div class="ui-table-wrap">
@@ -164,6 +164,7 @@
 						<tr><td><code>"before:*"</code></td><td><code>on()</code> and <code>once()</code> take a pattern: <code>"*"</code> hears every event, <code>"before:*"</code> every event whose name starts with <code>before:</code>. See <a href="#events-patterns">Patterns</a>.</td></tr>
 						<tr><td><code>event.type</code></td><td>The emission names the event being delivered, so one listener can tell several events apart.</td></tr>
 						<tr><td><code>EventPattern</code></td><td>New types: <code>EventPattern</code>, <code>EventsMatching</code> and <code>PatternListener</code>.</td></tr>
+						<tr><td>Performance</td><td>Same behaviour, less work: creating and destroying a lifecycle is about 4× faster than in 0.2.0, an emit to one listener about 2.5×, and an empty lifecycle keeps 121 bytes instead of 457. Nothing is allocated before it is needed.</td></tr>
 						<tr><td><code>0.2.0</code></td><td>Listener priority, canceling events and <code>emit(): boolean</code>. See <a href="#events-priority">Priority</a> and <a href="#events-cancel">Canceling</a>.</td></tr>
 						</tbody>
 					</table>

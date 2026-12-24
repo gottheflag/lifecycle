@@ -42,13 +42,16 @@ export interface ListenerList {
 }
 
 /**
- * An empty list.
+ * A list holding `first`. The array starts sized for one entry, because most
+ * events have one or a few listeners.
  *
  * @internal
  */
-export function createList(): ListenerList {
+export function createList(first: ListenerEntry): ListenerList {
 	return {
-		entries: [],
+		entries: [
+			first,
+		],
 		walking: 0,
 		removed: 0,
 	};

@@ -23,6 +23,12 @@ import {
 import { readPriority } from "./priority.js";
 
 /**
+ * How many event names keep their list of patterns. Past it the cache starts
+ * over, which costs one `patternsOf()` per name until it fills again.
+ */
+const PATTERN_CACHE_LIMIT = 1024;
+
+/**
  * Every listener of one lifecycle, by event name or pattern, and the
  * delivery of events to them. Untyped: `Eventful` adds the types.
  *
@@ -39,8 +45,19 @@ import { readPriority } from "./priority.js";
  * @internal
  */
 export class EventStore {
-	readonly #lists = new Map<PropertyKey, ListenerList>();
-	readonly #patternsOf = new Map<string, readonly string[]>();
+	// The lists, by event name or pattern. Most lifecycles listen to one
+	// name, so the first list sits in two fields and the map is made only
+	// for a second name: a `Map` is the largest part of a small store.
+	#onlyType: PropertyKey | undefined;
+	#onlyList: ListenerList | undefined;
+	#lists: Map<PropertyKey, ListenerList> | undefined;
+	/**
+	 * The patterns of each name emitted while pattern listeners exist,
+	 * created with the first of them. Capped at {@link PATTERN_CACHE_LIMIT}
+	 * names, so names made on the fly (such as `file:${path}`) cannot grow
+	 * it without end.
+	 */
+	#patternsOf: Map<string, readonly string[]> | undefined;
 
 	/** Next registration number, shared by every list. */
 	#order = 0;
@@ -104,35 +121,39 @@ export class EventStore {
 		payload: unknown,
 		withPayload: boolean,
 	): boolean {
-		const own = this.#lists.get(type);
-		const matching = this.#patternListeners > 0 && typeof type === "string"
-			? this.#matchingLists(type)
+		const own = this.#list(type);
+		const lists = this.#patternListeners > 0 && typeof type === "string"
+			? this.#matchingLists(type, own)
 			: undefined;
 
-		if (!own && !matching) {
+		if (!own && !lists) {
 			return true;
 		}
 
 		// One list: walk it in place. Several: walk a merged copy.
-		const single = !matching
+		const single = !lists
 			? own
-			: !own && matching.length === 1
-				? matching[ 0 ]
+			: lists.length === 1
+				? lists[ 0 ]
 				: undefined;
 
 		const entries = single
 			? single.entries
-			: mergeLists(own ? [ own, ...matching! ] : matching!);
+			: mergeLists(lists!);
 
 		const event = new Delivery(type);
-		const errors: unknown[] = [];
+
+		// Made by the first error only: most deliveries have none.
+		let errors: unknown[] | undefined;
 
 		if (single) {
 			single.walking++;
 		}
 
 		try {
-			for (const entry of entries) {
+			for (let index = 0; index < entries.length; index++) {
+				const entry = entries[ index ]!;
+
 				if (!entry.active) {
 					continue;
 				}
@@ -144,7 +165,7 @@ export class EventStore {
 						entry.call(event);
 					}
 				} catch (error) {
-					errors.push(error);
+					(errors ??= []).push(error);
 				}
 
 				if (event.canceled) {
@@ -160,10 +181,12 @@ export class EventStore {
 			event.end();
 		}
 
-		throwCollectedErrors(
-			errors,
-			`Errors occurred while emitting "${String(type)}".`,
-		);
+		if (errors) {
+			throwCollectedErrors(
+				errors,
+				`Errors occurred while emitting "${String(type)}".`,
+			);
+		}
 
 		return !event.canceled;
 	}
@@ -178,7 +201,15 @@ export class EventStore {
 			return;
 		}
 
-		for (const key of [ ...this.#lists.keys() ]) {
+		const types = this.#onlyList
+			? [ this.#onlyType! ]
+			: [];
+
+		if (this.#lists) {
+			types.push(...this.#lists.keys());
+		}
+
+		for (const key of types) {
 			this.#drop(key);
 		}
 	}
@@ -198,43 +229,97 @@ export class EventStore {
 	}
 
 	/**
-	 * The lists of the patterns that match `type` and have listeners, or
-	 * `undefined` when none does.
+	 * `own` (the list of `type` itself, if any) followed by the lists of the
+	 * patterns that match `type` and have listeners, or `undefined` when no
+	 * pattern does.
 	 */
-	#matchingLists(type: string): ListenerList[] | undefined {
-		let patterns = this.#patternsOf.get(type);
+	#matchingLists(
+		type: string,
+		own: ListenerList | undefined,
+	): ListenerList[] | undefined {
+		const cache = this.#patternsOf ??= new Map();
+
+		let patterns = cache.get(type);
 
 		if (!patterns) {
 			patterns = patternsOf(type);
-			this.#patternsOf.set(type, patterns);
+
+			if (cache.size >= PATTERN_CACHE_LIMIT) {
+				cache.clear();
+			}
+
+			cache.set(type, patterns);
 		}
 
 		let lists: ListenerList[] | undefined;
 
 		for (const pattern of patterns) {
-			const list = this.#lists.get(pattern);
+			const list = this.#list(pattern);
 
-			if (list) {
-				(lists ??= []).push(list);
+			if (!list) {
+				continue;
+			}
+
+			if (lists) {
+				lists.push(list);
+			} else {
+				lists = own
+					? [
+						own,
+						list,
+					]
+					: [
+						list,
+					];
 			}
 		}
 
 		return lists;
 	}
 
-	#add(type: PropertyKey, entry: ListenerEntry): void {
-		let list = this.#lists.get(type);
-
-		if (!list) {
-			list = createList();
-			this.#lists.set(type, list);
+	#list(type: PropertyKey): ListenerList | undefined {
+		if (this.#onlyList && this.#onlyType === type) {
+			return this.#onlyList;
 		}
 
+		return this.#lists?.get(type);
+	}
+
+	/** Stores the list of a name that has none. */
+	#setList(type: PropertyKey, list: ListenerList): void {
+		if (!this.#onlyList) {
+			this.#onlyType = type;
+			this.#onlyList = list;
+
+			return;
+		}
+
+		(this.#lists ??= new Map()).set(type, list);
+	}
+
+	#deleteList(type: PropertyKey): void {
+		if (this.#onlyList && this.#onlyType === type) {
+			this.#onlyType = undefined;
+			this.#onlyList = undefined;
+
+			return;
+		}
+
+		this.#lists?.delete(type);
+	}
+
+	#add(type: PropertyKey, entry: ListenerEntry): void {
 		if (entry.pattern) {
 			this.#patternListeners++;
 		}
 
-		insertEntry(list, entry);
+		const list = this.#list(type);
+
+		if (list) {
+			insertEntry(list, entry);
+		} else {
+			this.#setList(type, createList(entry));
+		}
 	}
 
 	#remove(type: PropertyKey, entry: ListenerEntry): void {
@@ -244,15 +329,15 @@ export class EventStore {
 
 		this.#deactivate(entry);
 
-		const list = this.#lists.get(type);
+		const list = this.#list(type);
 
 		if (list && forgetEntry(list)) {
-			this.#lists.delete(type);
+			this.#deleteList(type);
 		}
 	}
 
 	#drop(type: PropertyKey): void {
-		const list = this.#lists.get(type);
+		const list = this.#list(type);
 
 		if (!list) {
 			return;
@@ -264,7 +349,7 @@ export class EventStore {
 			}
 		}
 
-		this.#lists.delete(type);
+		this.#deleteList(type);
 	}
 
 	#deactivate(entry: ListenerEntry): void {

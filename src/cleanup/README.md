@@ -8,7 +8,7 @@ the package.
 | File | What it is | Why it exists |
 | :-- | :-- | :-- |
 | `registry.ts` | `CleanupRegistry` | Stores work in order, hands each piece out at most once, empties in reverse for teardown. |
-| `types.ts` | `CleanupEntry` | One stored piece of work and its `active` flag. |
+| `types.ts` | `CleanupEntry` | One stored piece of work, its `active` flag, and whether it is still in the registry's array. |
 
 The registry stores work and hands it out; it never runs it. `Lifecycle`
 calls what it gets, `AsyncLifecycle` awaits it, so one registry serves
@@ -24,10 +24,11 @@ stateDiagram-v2
 	Taken --> [*]
 	Detached --> [*]
 	note right of Active
-		drain() empties the registry for teardown,
-		but entries stay active: teardown still
-		takes each one, and skips those already
-		taken or detached.
+		drain() empties the registry for teardown
+		and returns the active entries, last first.
+		They stay active: teardown still takes
+		each one, and skips any that another
+		cleanup ran early meanwhile.
 	end note
 ```
 
@@ -46,12 +47,19 @@ stateDiagram-v2
 - **Reverse order.** Teardown runs the newest work first, because it may
   depend on what was set up before it. This is the order `using`
   declarations dispose in (see [lifecycle](../lifecycle/README.md#using)).
-- **Removal without searching.** Entries are kept in a `Set`, which iterates
-  in insertion order, and adds and deletes in sublinear time on average as
-  the ECMAScript specification requires. Running one cleanup early does not
-  walk the others.
+- **Removal without searching.** Entries are kept in a plain array, in
+  order of registration. Running one early only marks it and counts it; the
+  array is rebuilt without the marked entries once they are the majority.
+  So adding and running early stay constant time on average, and no
+  cleanup run early ever walks the others.
+- **Small.** The array is made by the first `add()`, sized for one entry. A
+  lifecycle that never defers anything has no array at all, and a few
+  entries cost a few words each. A `Set`, used up to 0.2.0, costs about
+  160 bytes even when empty.
+- **Teardown is not counted.** `drain()` marks every entry as no longer in
+  the array, so taking them during teardown does not touch the counts of a
+  registry that was already emptied.
 
 ## References
 
-- [MDN: `Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set)
 - [MDN: disposal order of `using`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/using)

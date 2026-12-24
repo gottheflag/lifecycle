@@ -83,6 +83,21 @@ entries are the majority. Removing, and adding at the end of a priority's
 group (the usual case), stay constant time on average; adding before lower
 priorities shifts the entries after it.
 
+## What a lifecycle pays for events
+
+- **Nothing until the first listener.** `EventStore` is created by the
+  first `on()` or `once()`. Emitting on a lifecycle that has no listeners
+  checks one field.
+- **No `Map` for one event name.** The first name's list sits in two fields
+  of the store; a `Map` is made only for a second name. Most lifecycles
+  listen to a single name, and a `Map` is the largest part of a small store.
+- **Arrays sized for one.** A new list starts with an array holding just
+  its first listener.
+- **No error array per delivery.** The array that collects listener errors
+  is made by the first error only.
+- **Merging two lists, the usual case, uses two cursors.** More lists are
+  merged two at a time.
+
 ## Patterns
 
 ```mermaid
@@ -102,7 +117,9 @@ flowchart LR
   them apart.
 - While no pattern has a listener, a delivery looks up its own list only.
   With pattern listeners, the patterns of a name are worked out once and
-  kept, and the lists are merged into a copy for the delivery.
+  kept for up to 1024 names (then the cache starts over, so names made on
+  the fly, such as `file:${path}`, cannot grow it without end), and the
+  lists are merged into a copy for the delivery.
 - A name ending in `:*` is always a pattern, so no event can be named that
   way.
 - Patterns are typed: `EventPattern<TEvents>` lists the patterns that match
