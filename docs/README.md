@@ -18,5 +18,6 @@
 ## Project
 
 - [Architecture](./architecture.md): source layout, how events and teardown work
+- [Source map](https://github.com/gottheflag/lifecycle/blob/main/src/README.md): each folder of `src/`, with its own README
 - [Development](./development.md): checks, tests, code style, releasing
 - [Changelog](../CHANGELOG.md)

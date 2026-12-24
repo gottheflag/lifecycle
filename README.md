@@ -39,10 +39,11 @@ panel.destroy(); // the timer, listeners and children end together
   A failing one never stops the others; their errors come back together as
   an `AggregateError`.
 - **Events that can say no.** Listeners run by priority, and one can cancel
-  an event before the work it announces happens.
+  an event before the work it announces happens. Patterns such as
+  `"before:*"` hear many events with one listener.
 - **Typed end to end.** Event names and payloads are checked, and async
   callbacks are rejected where they would not be awaited.
-- **Small and portable.** No dependencies, under 1.5 KB gzipped, ESM and
+- **Small and portable.** No dependencies, under 2 KB gzipped, ESM and
   CommonJS, `using` and `await using` support, any JavaScript runtime.
 
 ## What's inside
@@ -51,7 +52,7 @@ panel.destroy(); // the timer, listeners and children end together
 | :-- | :-- |
 | [`Lifecycle`](./docs/guide/ownership.md) | `defer`, `own`, `child`, `destroy`, `using`, abort signals |
 | [`AsyncLifecycle`](./docs/guide/async.md) | The same with awaited, sequential teardown and `await using` |
-| [Events](./docs/guide/events.md) | `on`, `once`, `emit`, `clear`; priorities and canceling |
+| [Events](./docs/guide/events.md) | `on`, `once`, `emit`, `clear`; priorities, canceling and patterns |
 
 ## Install
 

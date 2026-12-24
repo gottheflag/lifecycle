@@ -7,37 +7,74 @@ import type {
 	Cleanup,
 	RejectPromiseReturn,
 } from "../types.js";
+import type { Call } from "./list.js";
 import type { ListenOptions } from "./options.js";
 import { EventStore } from "./store.js";
 import type {
 	EventArguments,
 	EventListener,
+	EventPattern,
+	PatternListener,
 } from "./types.js";
+
+/**
+ * What `on()` and `once()` accept as an event: a name of the event map, or
+ * a pattern that matches some (`"*"`, `"before:*"`, …).
+ */
+type EventOrPattern<TEvents extends object> =
+	| keyof TEvents
+	| EventPattern<TEvents>;
+
+/**
+ * The listener of a name or of a pattern.
+ */
+type ListenerOf<TEvents extends object, TType> =
+	TType extends keyof TEvents
+	? EventListener<TEvents[ TType ], TType>
+	: TType extends string
+		? PatternListener<TEvents, TType>
+		: never;
 
 /**
  * Typed, synchronous events shared by `Lifecycle` and `AsyncLifecycle`.
  * Delivery stops the moment the lifecycle is destroyed.
  */
 export abstract class Eventful<TEvents extends object> {
-	readonly #events = new EventStore<TEvents>();
+	readonly #events = new EventStore();
 
+	/**
+	 * Whether the lifecycle is destroyed: from then on, events are not
+	 * delivered and listeners cannot be added.
+	 */
 	abstract get destroyed(): boolean;
 
 	/**
 	 * Calls `listener` on every `type` event until the returned cleanup runs
 	 * or the lifecycle is destroyed.
+	 *
+	 * `type` may also be a pattern: `"*"` hears every event, and
+	 * `"before:*"` every event whose name starts with `before:`. A pattern's
+	 * listener always receives a payload (`undefined` for `void` events) and
+	 * tells the events apart by `event.type`.
+	 *
+	 * @example
+	 * ```ts
+	 * lifecycle.on("before:*", (payload, event) => {
+	 *   if (readOnly) event.cancel();
+	 * });
+	 * ```
 	 */
 	on<
-		TKey extends keyof TEvents,
-		TListener extends EventListener<TEvents[ TKey ]>,
+		TType extends EventOrPattern<TEvents>,
+		TListener extends ListenerOf<TEvents, TType>,
 	>(
-		type: TKey,
+		type: TType,
 		listener: TListener & RejectPromiseReturn<TListener>,
 		options?: ListenOptions,
 	): Cleanup {
 		this.#assertActive();
 
-		return this.#events.on(type, listener, options);
+		return this.#events.on(type, listener as unknown as Call, options);
 	}
 
 	/**
@@ -45,20 +82,21 @@ export abstract class Eventful<TEvents extends object> {
 	 * runs, so emitting the same event from inside it does not call it again.
 	 */
 	once<
-		TKey extends keyof TEvents,
-		TListener extends EventListener<TEvents[ TKey ]>,
+		TType extends EventOrPattern<TEvents>,
+		TListener extends ListenerOf<TEvents, TType>,
 	>(
-		type: TKey,
+		type: TType,
 		listener: TListener & RejectPromiseReturn<TListener>,
 		options?: ListenOptions,
 	): Cleanup {
 		this.#assertActive();
 
-		return this.#events.once(type, listener, options);
+		return this.#events.once(type, listener as unknown as Call, options);
 	}
 
 	/**
-	 * Calls the listeners of `type`, highest priority first.
+	 * Calls the listeners of `type` and of the patterns that match it,
+	 * highest priority first.
 	 *
 	 * Returns `false` when a listener canceled the event, so the work it
 	 * announced can be skipped, and when the lifecycle is destroyed. A
@@ -84,20 +122,25 @@ export abstract class Eventful<TEvents extends object> {
 
 		return this.#events.emit(
 			type,
-			values[ 0 ] as TEvents[ TKey ],
+			values[ 0 ],
 			values.length > 0,
 		);
 	}
 
 	/**
-	 * Removes every listener of `type`, or of every event.
+	 * Removes every listener of `type` (an event or a pattern), or of every
+	 * event. Clearing a pattern removes the pattern's listeners, not those of
+	 * the events it matches.
 	 */
 	clear(): void;
-	clear<TKey extends keyof TEvents>(type: TKey): void;
-	clear(type?: keyof TEvents): void {
+	clear<TType extends EventOrPattern<TEvents>>(type: TType): void;
+	clear(type?: PropertyKey): void {
 		this.#events.clear(type);
 	}
 
+	/**
+	 * Removes every listener: the first step of a lifecycle's teardown.
+	 */
 	protected clearListeners(): void {
 		this.#events.clear();
 	}

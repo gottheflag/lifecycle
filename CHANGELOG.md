@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0
+
+### Features
+
+- **Listening to patterns.** `on()` and `once()` take a pattern as well as
+  an event name. `"*"` hears every event, and a name ending in `:*` hears
+  every event whose name starts with the part before the `*`: `"before:*"`
+  hears `before:session:format` and `before:editor:focus`. Listeners of an
+  event and of the patterns that match it run together by priority, then in
+  order of registration, and any of them can cancel the event. A pattern's
+  listener always receives a payload (`undefined` for `void` events).
+- **`event.type`.** The emission names the event being delivered.
+- New types: `EventPattern`, `EventsMatching` and `PatternListener`;
+  `Emission` takes the event's name as a type parameter.
+
+### Changes
+
+- A name ending in `:*` is now a pattern, so no event can be named that way.
+- While no pattern has a listener, emitting costs what it did in 0.2.0.
+
+### Project
+
+- Sources split by responsibility: `cleanup/` (the registry both lifecycles
+  share), `signal/`, `errors/`, and `events/` divided into lists,
+  patterns, merging, priority and emission. Behaviour is unchanged.
+- Every folder has a README: its pieces and why each exists, diagrams of
+  how they work, limits, and references to the standards they follow.
+- JSDoc on every exported class, function and member.
+
 ## 0.2.0
 
 ### Features

@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {
+	CleanupRegistry,
+	type CleanupEntry,
+} from "../cleanup/index.js";
+import { throwCollectedErrors } from "../errors/index.js";
 import { Eventful } from "../events/eventful.js";
 import type {
 	AsyncCleanup,
@@ -11,39 +16,50 @@ import type {
 	NoEvents,
 } from "../types.js";
 
-type AsyncCleanupEntry = {
-	cleanup: AsyncCleanup;
-	active: boolean;
-};
-
 /**
- * Asynchronous counterpart to Lifecycle.
+ * {@link Lifecycle} for teardown that has to be awaited: closing a
+ * database, flushing a file, stopping a worker.
  *
- * Cleanup work is awaited sequentially in reverse registration order. Event
- * dispatch remains synchronous and follows the same rules as Lifecycle.
+ * Cleanup work is awaited one after another, last registered first. One
+ * promise answers every call to {@link AsyncLifecycle.destroy}. Events are
+ * the same synchronous events as on `Lifecycle`.
+ *
+ * @typeParam TEvents - The event map: event names to payload types, with
+ * `void` for events that carry none.
+ *
+ * @example
+ * ```ts
+ * const session = new AsyncLifecycle();
+ *
+ * session.defer(async () => {
+ *   await database.close();
+ * });
+ *
+ * await session.destroy();
+ * ```
  */
 export class AsyncLifecycle<
-	// Using `NoEvents` here to allow using `AsyncLifecycle`
-	// without handling events.
 	TEvents extends object = NoEvents,
 > extends Eventful<TEvents> implements AsyncDestroyable, AsyncDisposable {
-	readonly #cleanups = new Set<AsyncCleanupEntry>();
+	readonly #cleanups = new CleanupRegistry<AsyncCleanup>();
 
 	#destroyed = false;
-	#destroyPromise: Promise<void> | undefined;
+	#destroying: Promise<void> | undefined;
 	#detachParent: Cleanup | undefined;
 
 	/**
-	 * Whether this lifecycle has been destroyed.
+	 * Whether destruction has started. Once `true`, it stays `true`.
 	 */
 	get destroyed(): boolean {
 		return this.#destroyed;
 	}
 
 	/**
-	 * Registers sync or async cleanup work and returns an exactly-once cleanup
-	 * function. Registration after destruction is rejected because asynchronous
-	 * cleanup cannot be completed synchronously at registration time.
+	 * Registers sync or async cleanup work to run when the lifecycle is
+	 * destroyed, and returns a function that runs it early, exactly once.
+	 *
+	 * @throws Error - On a destroyed lifecycle: async work cannot be finished
+	 * at the moment it is registered.
 	 *
 	 * @example
 	 * ```ts
@@ -55,15 +71,18 @@ export class AsyncLifecycle<
 	defer(cleanup: AsyncCleanup): AsyncCleanup {
 		this.#assertActive("defer cleanup");
 
-		const entry = this.#register(cleanup);
+		const entry = this.#cleanups.add(cleanup);
 
 		return async () => {
-			await this.#run(entry);
+			await this.#cleanups.take(entry)?.();
 		};
 	}
 
 	/**
-	 * Owns a resource whose destroy() may be synchronous or asynchronous.
+	 * Destroys `resource` with the lifecycle, and returns it unchanged. Its
+	 * `destroy()` may return a promise, which is awaited.
+	 *
+	 * @throws Error - On a destroyed lifecycle.
 	 */
 	own<TResource extends AsyncDestroyable>(resource: TResource): TResource {
 		this.#assertActive("own a resource");
@@ -74,7 +93,10 @@ export class AsyncLifecycle<
 	}
 
 	/**
-	 * Creates an independently typed asynchronous child lifecycle.
+	 * Creates an async lifecycle that this one destroys and awaits, with its
+	 * own event map. Destroying the child first detaches it from the parent.
+	 *
+	 * @throws Error - On a destroyed lifecycle.
 	 */
 	child<
 		TChildEvents extends object = NoEvents,
@@ -82,23 +104,30 @@ export class AsyncLifecycle<
 		this.#assertActive("create a child lifecycle");
 
 		const child = new AsyncLifecycle<TChildEvents>();
-		const entry = this.#register(() => child.destroy());
+		const entry: CleanupEntry<AsyncCleanup> = this.#cleanups.add(() => child.destroy());
 
 		child.#detachParent = () => {
-			this.#detach(entry);
+			this.#cleanups.detach(entry);
 		};
 
 		return child;
 	}
 
 	/**
-	 * Ends this lifetime exactly once and resolves after all active cleanup work
-	 * has settled. Concurrent and reentrant destroy() calls receive the same
-	 * promise.
+	 * Ends the lifetime and resolves once every cleanup has settled.
+	 *
+	 * Every call, also one made by a cleanup while teardown runs, gets the
+	 * same promise. `destroyed` turns `true`, the lifecycle detaches from its
+	 * parent and removes every listener synchronously, before the returned
+	 * promise; the cleanups then run one after another, last registered
+	 * first, each attempted even when another fails.
+	 *
+	 * @throws AggregateError - Through the promise, with every error the
+	 * cleanups threw or rejected with.
 	 */
 	destroy(): Promise<void> {
-		if (this.#destroyPromise) {
-			return this.#destroyPromise;
+		if (this.#destroying) {
+			return this.#destroying;
 		}
 
 		this.#destroyed = true;
@@ -108,74 +137,39 @@ export class AsyncLifecycle<
 
 		this.clearListeners();
 
-		const cleanups = [
-			...this.#cleanups,
-		].reverse();
+		this.#destroying = this.#runAll(this.#cleanups.drain());
 
-		this.#cleanups.clear();
-
-		this.#destroyPromise = this.#destroyAll(cleanups);
-
-		return this.#destroyPromise;
+		return this.#destroying;
 	}
 
+	/**
+	 * Destroys the lifecycle: what an `await using` declaration calls and
+	 * awaits at the end of its block.
+	 */
 	[ Symbol.asyncDispose ](): Promise<void> {
 		return this.destroy();
 	}
 
-	#register(cleanup: AsyncCleanup): AsyncCleanupEntry {
-		const entry: AsyncCleanupEntry = {
-			cleanup,
-			active: true,
-		};
-
-		this.#cleanups.add(entry);
-
-		return entry;
-	}
-
-	async #run(entry: AsyncCleanupEntry): Promise<void> {
-		if (!entry.active) {
-			return;
-		}
-
-		entry.active = false;
-		this.#cleanups.delete(entry);
-
-		await entry.cleanup();
-	}
-
-	#detach(entry: AsyncCleanupEntry): void {
-		if (!entry.active) {
-			return;
-		}
-
-		entry.active = false;
-		this.#cleanups.delete(entry);
-	}
-
-	async #destroyAll(cleanups: AsyncCleanupEntry[]): Promise<void> {
-		// Ensure destroy() stores #destroyPromise before any cleanup can run.
-		// Without this boundary, a synchronous cleanup can reenter destroy()
-		// before the outer call has installed its promise guard.
+	async #runAll(entries: CleanupEntry<AsyncCleanup>[]): Promise<void> {
+		// Let destroy() store its promise before any cleanup runs. A cleanup
+		// that runs synchronously and calls destroy() again must find it, or it
+		// would start a second teardown.
 		await Promise.resolve();
 
 		const errors: unknown[] = [];
 
-		for (const cleanup of cleanups) {
+		for (const entry of entries) {
 			try {
-				await this.#run(cleanup);
+				await this.#cleanups.take(entry)?.();
 			} catch (error) {
 				errors.push(error);
 			}
 		}
 
-		if (errors.length) {
-			throw new AggregateError(
-				errors,
-				"Errors occurred while destroying an async lifecycle.",
-			);
-		}
+		throwCollectedErrors(
+			errors,
+			"Errors occurred while destroying an async lifecycle.",
+		);
 	}
 
 	#assertActive(action: string): void {

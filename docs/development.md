@@ -34,12 +34,20 @@ its version in `package.json`, run `pnpm install` and `pnpm docs:ui`.
   an ESM and a strict CommonJS project, typechecks both and runs them. CI
   also runs the build on Node.js 18.18, the oldest supported version.
 
+See [`tests/README.md`](https://github.com/gottheflag/lifecycle/blob/main/tests/README.md) and
+[`scripts/README.md`](https://github.com/gottheflag/lifecycle/blob/main/scripts/README.md).
+
 ## Code style
 
 - Folder layout as in [architecture](./architecture.md#source-layout):
   `index.ts` re-exports by name (no `export *`), `options.ts` and `types.ts`
-  hold the folder's options and types, and every other file holds one class
-  or function.
+  hold the folder's options and types, and every other file holds one
+  concept: a class, or the functions of one idea.
+- Every folder has a README: its pieces and why each exists, a diagram of
+  how they work together, limits, and references to the standards they
+  follow. Update it with the code.
+- Exported functions, classes and their members carry JSDoc: what they do,
+  what they return or throw, and why when it is not obvious.
 - Every source file starts with the copyright header.
 - One declaration per `const` or `let`, braces on every body, a blank line
   between logical steps, long parameter and object lists one item per line.

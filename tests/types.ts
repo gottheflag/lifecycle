@@ -7,7 +7,10 @@ import {
 	type Destroyable,
 	type Emission,
 	type EventListener,
+	type EventPattern,
+	type EventsMatching,
 	type ListenOptions,
+	type PatternListener,
 } from "../src/index.js";
 
 type Events = {
@@ -155,3 +158,69 @@ export async function usingAsyncLifecycle(): Promise<void> {
 		await Promise.resolve();
 	});
 }
+
+// Patterns
+type PhaseEvents = {
+	"before:session:format": { lines: number };
+	"after:session:format": { lines: number };
+	"before:editor:focus": void;
+	ready: void;
+};
+
+const phases = new Lifecycle<PhaseEvents>();
+
+phases.on("before:*", (payload, event) => {
+	const known: { lines: number } | undefined = payload;
+	const type: "before:session:format" | "before:editor:focus" = event.type;
+
+	void known;
+	void type;
+	event.cancel();
+});
+
+phases.on("before:session:*", (payload, event) => {
+	const lines: number = payload.lines;
+	const type: "before:session:format" = event.type;
+
+	void lines;
+	void type;
+});
+
+phases.on("*", (_payload, event) => {
+	const type: keyof PhaseEvents = event.type;
+
+	void type;
+}, { priority: 2 });
+
+phases.once("after:*", (payload) => {
+	void payload.lines;
+});
+
+phases.on("ready", (event) => {
+	const type: "ready" = event.type;
+
+	void type;
+});
+
+phases.clear("before:*");
+
+const patternAlias: EventPattern<PhaseEvents> = "before:session:*";
+const matched: EventsMatching<PhaseEvents, "after:*"> = "after:session:format";
+const patternListener: PatternListener<PhaseEvents, "before:*"> = (_payload, event) => {
+	void event.type;
+};
+
+void patternAlias;
+void matched;
+void patternListener;
+
+// @ts-expect-error a pattern must match the event map
+phases.on("during:*", () => { });
+// @ts-expect-error patterns end at a colon
+phases.on("before:sess*", () => { });
+// @ts-expect-error emitting takes an event, not a pattern
+phases.emit("before:*");
+// @ts-expect-error a pattern's payload may be undefined
+phases.on("before:*", (payload) => { void payload.lines; });
+// @ts-expect-error pattern listeners cannot be async
+phases.on("*", async () => { });

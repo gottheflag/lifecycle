@@ -3,77 +3,60 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { throwCollectedErrors } from "../errors.js";
+import { throwCollectedErrors } from "../errors/index.js";
 import type { Cleanup } from "../types.js";
 import { Delivery } from "./emission.js";
+import {
+	createList,
+	forgetEntry,
+	insertEntry,
+	type Call,
+	type ListenerEntry,
+	type ListenerList,
+} from "./list.js";
+import { mergeLists } from "./merge.js";
 import type { ListenOptions } from "./options.js";
-import type { EventListener } from "./types.js";
-
-type Entry = {
-	readonly call: (payload: unknown, event: Delivery) => void;
-	readonly priority: number;
-	active: boolean;
-};
-
-type List = {
-	entries: Entry[];
-	/** Emissions walking `entries` right now. */
-	walking: number;
-	/** Removed entries still in `entries`. */
-	removed: number;
-};
+import {
+	isPattern,
+	patternsOf,
+} from "./patterns.js";
+import { readPriority } from "./priority.js";
 
 /**
- * Listeners of each event, highest priority first.
+ * Every listener of one lifecycle, by event name or pattern, and the
+ * delivery of events to them. Untyped: `Eventful` adds the types.
  *
- * An emission walks the array it started with. A change during an
- * emission first copies the array, so listeners added meanwhile wait for
- * the next emission; removed ones are skipped by their `active` flag.
- * Removal only marks an entry, and the array is compacted once removed
- * entries are the majority, so adding and removing stay constant time
- * however many listeners an event has, and emitting copies nothing.
+ * - **One list per name.** Patterns (`"before:*"`) are kept in the same map
+ *   under their own text.
+ * - **Emitting copies nothing** when one list is involved: it walks the
+ *   list's array in place. A change made meanwhile copies the array first
+ *   (see `list.ts`), so the running emission is not disturbed.
+ * - **Patterns cost nothing until used.** While no pattern has a listener,
+ *   emitting looks up the event's own list only. Otherwise it also looks up
+ *   the patterns that match the name (worked out once per name) and walks
+ *   a merged copy of all of them.
  *
  * @internal
  */
-export class EventStore<TEvents extends object> {
-	readonly #lists = new Map<keyof TEvents, List>();
+export class EventStore {
+	readonly #lists = new Map<PropertyKey, ListenerList>();
+	readonly #patternsOf = new Map<string, readonly string[]>();
 
-	on<TKey extends keyof TEvents>(
-		type: TKey,
-		listener: EventListener<TEvents[ TKey ]>,
+	/** Next registration number, shared by every list. */
+	#order = 0;
+	/** Active listeners of patterns, across every pattern. */
+	#patternListeners = 0;
+
+	/**
+	 * Adds a listener of `type` (an event name or a pattern) and returns the
+	 * cleanup that removes it.
+	 */
+	on(
+		type: PropertyKey,
+		listener: Call,
 		options: ListenOptions = {},
 	): Cleanup {
-		const priority = readPriority(options);
-
-		const entry: Entry = {
-			call: listener as unknown as Entry[ "call" ],
-			priority,
-			active: true,
-		};
-
-		this.#add(type, entry);
-
-		return () => {
-			this.#remove(type, entry);
-		};
-	}
-
-	once<TKey extends keyof TEvents>(
-		type: TKey,
-		listener: EventListener<TEvents[ TKey ]>,
-		options: ListenOptions = {},
-	): Cleanup {
-		const priority = readPriority(options);
-
-		const entry: Entry = {
-			call: (payload, event) => {
-				this.#remove(type, entry);
-
-				(listener as unknown as Entry[ "call" ])(payload, event);
-			},
-			priority,
-			active: true,
-		};
+		const entry = this.#entry(type, listener, options);
 
 		this.#add(type, entry);
 
@@ -83,25 +66,70 @@ export class EventStore<TEvents extends object> {
 	}
 
 	/**
-	 * Calls the listeners of `type` and returns `false` when one of them
-	 * canceled the delivery.
+	 * Adds a listener that is removed just before its first call.
 	 */
-	emit<TKey extends keyof TEvents>(
-		type: TKey,
-		payload: TEvents[ TKey ],
+	once(
+		type: PropertyKey,
+		listener: Call,
+		options: ListenOptions = {},
+	): Cleanup {
+		let entry: ListenerEntry | undefined;
+
+		const call: Call = (...args) => {
+			this.#remove(type, entry!);
+
+			listener(...args);
+		};
+
+		entry = this.#entry(type, call, options);
+
+		this.#add(type, entry);
+
+		return () => {
+			this.#remove(type, entry!);
+		};
+	}
+
+	/**
+	 * Calls the listeners of `type` and of the patterns that match it.
+	 *
+	 * @param withPayload - Whether `emit()` received a payload. Without one,
+	 * listeners of the event itself receive the emission only.
+	 * @returns `false` when a listener canceled the delivery.
+	 * @throws AggregateError - With every error the listeners threw, after
+	 * the delivery.
+	 */
+	emit(
+		type: PropertyKey,
+		payload: unknown,
 		withPayload: boolean,
 	): boolean {
-		const list = this.#lists.get(type);
+		const own = this.#lists.get(type);
+		const matching = this.#patternListeners > 0 && typeof type === "string"
+			? this.#matchingLists(type)
+			: undefined;
 
-		if (!list) {
+		if (!own && !matching) {
 			return true;
 		}
 
-		const entries = list.entries;
-		const event = new Delivery();
+		// One list: walk it in place. Several: walk a merged copy.
+		const single = !matching
+			? own
+			: !own && matching.length === 1
+				? matching[ 0 ]
+				: undefined;
+
+		const entries = single
+			? single.entries
+			: mergeLists(own ? [ own, ...matching! ] : matching!);
+
+		const event = new Delivery(type);
 		const errors: unknown[] = [];
 
-		list.walking++;
+		if (single) {
+			single.walking++;
+		}
 
 		try {
 			for (const entry of entries) {
@@ -110,10 +138,10 @@ export class EventStore<TEvents extends object> {
 				}
 
 				try {
-					if (withPayload) {
+					if (withPayload || entry.pattern) {
 						entry.call(payload, event);
 					} else {
-						(entry.call as unknown as (event: Delivery) => void)(event);
+						entry.call(event);
 					}
 				} catch (error) {
 					errors.push(error);
@@ -124,8 +152,9 @@ export class EventStore<TEvents extends object> {
 				}
 			}
 		} finally {
-			if (list.entries === entries) {
-				list.walking--;
+			// A change during the walk replaced the array; the new one is not walked.
+			if (single && single.entries === entries) {
+				single.walking--;
 			}
 
 			event.end();
@@ -139,7 +168,10 @@ export class EventStore<TEvents extends object> {
 		return !event.canceled;
 	}
 
-	clear(type?: keyof TEvents): void {
+	/**
+	 * Removes every listener of `type`, or of every name and pattern.
+	 */
+	clear(type?: PropertyKey): void {
 		if (type !== undefined) {
 			this.#drop(type);
 
@@ -151,64 +183,75 @@ export class EventStore<TEvents extends object> {
 		}
 	}
 
-	#add(type: keyof TEvents, entry: Entry): void {
+	#entry(
+		type: PropertyKey,
+		call: Call,
+		options: ListenOptions,
+	): ListenerEntry {
+		return {
+			call,
+			priority: readPriority(options),
+			order: this.#order++,
+			pattern: isPattern(type),
+			active: true,
+		};
+	}
+
+	/**
+	 * The lists of the patterns that match `type` and have listeners, or
+	 * `undefined` when none does.
+	 */
+	#matchingLists(type: string): ListenerList[] | undefined {
+		let patterns = this.#patternsOf.get(type);
+
+		if (!patterns) {
+			patterns = patternsOf(type);
+			this.#patternsOf.set(type, patterns);
+		}
+
+		let lists: ListenerList[] | undefined;
+
+		for (const pattern of patterns) {
+			const list = this.#lists.get(pattern);
+
+			if (list) {
+				(lists ??= []).push(list);
+			}
+		}
+
+		return lists;
+	}
+
+	#add(type: PropertyKey, entry: ListenerEntry): void {
 		let list = this.#lists.get(type);
 
 		if (!list) {
-			list = {
-				entries: [],
-				walking: 0,
-				removed: 0,
-			};
-
+			list = createList();
 			this.#lists.set(type, list);
 		}
 
-		const entries = this.#writable(list);
-
-		// After every listener of the same or a higher priority.
-		let index = entries.length;
-
-		while (index > 0 && entries[ index - 1 ]!.priority < entry.priority) {
-			index--;
+		if (entry.pattern) {
+			this.#patternListeners++;
 		}
 
-		if (index === entries.length) {
-			entries.push(entry);
-		} else {
-			entries.splice(index, 0, entry);
-		}
+		insertEntry(list, entry);
 	}
 
-	#remove(type: keyof TEvents, entry: Entry): void {
+	#remove(type: PropertyKey, entry: ListenerEntry): void {
 		if (!entry.active) {
 			return;
 		}
 
-		entry.active = false;
+		this.#deactivate(entry);
 
 		const list = this.#lists.get(type);
 
-		if (!list) {
-			return;
-		}
-
-		list.removed++;
-
-		if (list.removed === list.entries.length) {
+		if (list && forgetEntry(list)) {
 			this.#lists.delete(type);
-
-			return;
-		}
-
-		if (list.removed * 2 > list.entries.length) {
-			list.entries = list.entries.filter((other) => other.active);
-			list.walking = 0;
-			list.removed = 0;
 		}
 	}
 
-	#drop(type: keyof TEvents): void {
+	#drop(type: PropertyKey): void {
 		const list = this.#lists.get(type);
 
 		if (!list) {
@@ -216,32 +259,19 @@ export class EventStore<TEvents extends object> {
 		}
 
 		for (const entry of list.entries) {
-			entry.active = false;
+			if (entry.active) {
+				this.#deactivate(entry);
+			}
 		}
 
 		this.#lists.delete(type);
 	}
 
-	/**
-	 * The array of `list` that may be changed in place: a copy when an
-	 * emission is walking the current one.
-	 */
-	#writable(list: List): Entry[] {
-		if (list.walking > 0) {
-			list.entries = list.entries.slice();
-			list.walking = 0;
+	#deactivate(entry: ListenerEntry): void {
+		entry.active = false;
+
+		if (entry.pattern) {
+			this.#patternListeners--;
 		}
-
-		return list.entries;
 	}
-}
-
-function readPriority(options: ListenOptions): number {
-	const priority = options.priority ?? 0;
-
-	if (!Number.isFinite(priority)) {
-		throw new RangeError(`A listener's priority must be a finite number, not ${String(priority)}.`);
-	}
-
-	return priority;
 }
